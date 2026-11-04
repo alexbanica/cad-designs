@@ -2,16 +2,16 @@
 
 ## Scope
 
-These instructions apply to this OpenSCAD design repository.
+These instructions apply to this repository of OpenSCAD and FreeCAD designs.
 
 ## Development Approach
 
 - Behavior-changing work must start from an approved spec under `specs/`.
-- Keep generated mesh exports such as STL, STEP, and 3MF files out of source control unless an approved plan explicitly adds them.
-- Prefer one editable `.scad` source file per coherent design unless a spec approves a multi-file split.
+- Keep generated models and exports, including `.FCStd`, STL, STEP and 3MF files, out of source control unless the project's approved plan explicitly adds them.
+- For OpenSCAD designs, prefer one editable `.scad` source file per coherent design unless a spec approves a multi-file split.
 - Design and printing guidance should maintain compatibility with the Bambu Lab P2S printer and AMS 2 Pro unless an approved spec explicitly narrows or changes printer support.
 - Printable versions must be Bambu Lab-friendly. Unless an approved spec explicitly allows a different layout, printable versions must not contain floating objects, every printable object should be separable and printable independently, and every printable object should be oriented with its broadest, most material-heavy, or most stable face downward on the printer plate.
-- Every new spec file must document manually entered dimensions when they are used, including PCB dimensions, dimensions between components, and component sizes.
+- For either CAD system, every new spec must distinguish supplied measurements from chosen CAD dimensions and document manually entered dimensions, including PCB dimensions, dimensions between components and component sizes.
 - Every implementation performed in a linked Git worktree must use `main` as
   its delivery branch. After validation and final worktree reconciliation, the
   main agent must automatically integrate the complete accepted change set into
@@ -23,6 +23,114 @@ These instructions apply to this OpenSCAD design repository.
 - For implementation performed without a linked worktree, committing and
   pushing directly to the `main` branch remains acceptable when otherwise
   unspecified.
+
+## CAD Selection
+
+At the start of each future spec-plan for a new design, ask whether the user
+wants OpenSCAD or FreeCAD before authoring its SPEC. Honor an explicit selection
+already supplied for that design without asking again, and record the selection
+in its SPEC and PLAN. Existing-design modifications retain their CAD system
+unless the user explicitly requests migration. Repository workflow documentation
+work does not require a CAD selection. OpenSCAD-specific source, render,
+reference-model and validation rules below apply to OpenSCAD designs.
+
+## FreeCAD Project Rules
+
+Each future FreeCAD design uses an independent `designs/<project_name>/`
+directory with this default layout:
+
+```text
+AGENTS.md
+README.md
+src/main.py
+src/parameters.py
+src/components/
+scripts/build.sh
+scripts/validate.sh
+models/
+exports/
+```
+
+This is a repository convention, not a mandatory FreeCAD filesystem standard.
+Future projects create these files as appropriate; this workflow change creates
+none. Keep source modules, build scripts, generated models, exports, staging and
+execution logs inside the project. Centralize parameters, reuse component modules
+without duplicating geometry logic, and modify only relevant modules during
+maintenance.
+
+Use one native `.FCStd` assembly document by default, with meaningful groups and
+separate PartDesign bodies for physical components. Containing an assembly does
+not itself require an assembly solver or joints. Document a design-specific
+reason before using multiple documents. Python is the authoritative design
+definition; native GUI editability is required, and manual GUI edits must be
+reflected in source to survive regeneration.
+
+Before implementation or amendment work continues against an existing FreeCAD
+project, check whether its `.FCStd` document changed since the last verified
+source-generated build. Each project must maintain sufficient build provenance;
+timestamps alone do not establish source equivalence. Independent document edits
+or uncertain equivalence, including missing provenance, require pausing affected
+work and asking the user whether to keep the edited document's changes before
+continuing. Amendment authorization does not waive this question. Do not overwrite
+the document, regenerate over it or assume permission to discard edits.
+
+If the user keeps edits, preserve the edited document and reconcile them into
+authoritative Python/parameter source before regeneration. Do not promise automatic
+conversion of arbitrary GUI feature-tree edits into maintainable Python. Build a
+reconciliation candidate separately and validate it before replacing the preserved
+model. If the user explicitly discards edits, proceed from source under that
+instruction. Missing ability to inspect or reconcile chosen edits blocks affected
+work and never permits silent loss.
+
+Use the native FreeCAD Python API, constrained Sketcher sketches and native
+PartDesign features such as Pad, Pocket, Hole and Fillet where appropriate.
+Preserve meaningful feature names/history, named dimensions and centralized
+parameters, using expressions or spreadsheet aliases where appropriate. Static
+`Part::Feature` solids or mesh objects must not substitute for editable native
+features. STL and STEP are supplementary outputs, never the editable master.
+
+Build, validate and export in Linux inside WSL with a Linux FreeCAD runtime.
+Windows FreeCAD is optional for opening/editing `.FCStd`, not an automated
+execution dependency. Do not assume ordinary WSL Python can import FreeCAD.
+Inspect available runtime, version and interfaces before selecting the project's
+documented command; prefer supported non-interactive execution. Future installation
+or system-wide configuration requires user permission. Check cross-version
+compatibility before promising Windows interoperability.
+
+Each project documents one complete build command and a validation command.
+Require actual FreeCAD execution with captured logs, errors and exit status,
+recompute and failed-feature diagnostics, sketch constraint health, non-null valid
+shapes and expected nonempty component bodies. Save and reopen the native document
+to validate persistence. Report missing runtime or GUI evidence truthfully;
+Python parsing alone cannot establish a successful CAD build.
+
+Build into staging and publish only validated outputs, preserving a previously
+valid model on failure and honoring the edited-document gate above. Generate a
+native `.FCStd`, separate STL exports for independently printable parts and support
+STEP export. Validate repeat builds and a representative parameter change when
+implementing a future project. Generated artifacts remain outside source control
+unless the project's approved PLAN explicitly permits them. This documentation
+change installs nothing, creates no runner, template, example or models, changes
+no existing designs and claims no runtime verification.
+
+## Hard P2S Manufacturing Boundary
+
+For both CAD systems, do not accept a printable part or plate layout exceeding
+the Bambu Lab P2S nominal **256 × 256 × 256 mm (X/Y/Z)** build volume. Check
+bounding extents in the actual intended print orientation, including supports,
+brim and other manufacturing additions when specified or available. Account for
+active slicer/profile exclusions and required clearances; nominal envelope fit
+alone does not prove usable slicer fit. If fit cannot be established, do not label
+it confirmed printable.
+
+Flag an oversized requested part before design approval and obtain a user-selected
+reduction, orientation change or split into independently printable parts. Never
+silently scale or split. Larger assemblies are allowed only when each manufacturing
+unit fits individually. Multiple plates are allowed, but every individual plate
+must fit. Ordinary design approval must not introduce a blanket exception. Preserve
+stable print orientations, first-layer assessment, AMS 2 Pro compatibility and the
+distinction between CAD, slicer and physical evidence. This prospective policy does
+not revise existing geometry.
 
 ## OpenSCAD Rules
 
@@ -79,7 +187,8 @@ even when a generic workflow would normally require them. Automatically mark
 the unit-test and conventional test-first phases as not applicable and skip
 them for all work in this repository.
 
-This does not waive repository validation requirements. OpenSCAD assertions,
+This does not waive repository validation requirements. Apply the FreeCAD checks
+above to FreeCAD projects. For OpenSCAD designs, OpenSCAD assertions,
 bounded renders, geometry inspection, and `git diff --check` remain applicable
 when required by the changed scope, an approved spec or plan, or a user request.
 
@@ -110,10 +219,10 @@ When a change affects printable geometry and OpenSCAD-based inspection is useful
 
 ## Documentation
 
-Update `README.md` when design behavior, render modes, parameters, printing guidance, or validation workflow changes, including when OpenSCAD-assisted validation guidance changes.
+Update `README.md` when design behavior, render modes, parameters, printing guidance, or validation workflow changes, including CAD-assisted validation guidance. FreeCAD project README files must document their commands, prerequisites and the rules above.
 
 After delivered SPEC/PLAN artifacts are reconciled and removed, current `.scad`
-source is the geometry authority and `README.md` is the durable usage,
+source for OpenSCAD and Python/parameter source for FreeCAD are the geometry authority and `README.md` is the durable usage,
 dimension, printing, and validation guide. Historical specifications remain in
 Git history. Never restore an older calibration merely because it appears in a
 historical artifact; verify current source values and the latest README fit
