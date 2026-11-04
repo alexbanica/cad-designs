@@ -97,21 +97,10 @@ documented command; prefer supported non-interactive execution. Future installat
 or system-wide configuration requires user permission. Check cross-version
 compatibility before promising Windows interoperability.
 
-Each project documents one complete build command and a validation command.
-Require actual FreeCAD execution with captured logs, errors and exit status,
-recompute and failed-feature diagnostics, sketch constraint health, non-null valid
-shapes and expected nonempty component bodies. Save and reopen the native document
-to validate persistence. Report missing runtime or GUI evidence truthfully;
-Python parsing alone cannot establish a successful CAD build.
-
-Build into staging and publish only validated outputs, preserving a previously
-valid model on failure and honoring the edited-document gate above. Generate a
-native `.FCStd`, separate STL exports for independently printable parts and support
-STEP export. Validate repeat builds and a representative parameter change when
-implementing a future project. Generated artifacts remain outside source control
-unless the project's approved PLAN explicitly permits them. This documentation
-change installs nothing, creates no runner, template, example or models, changes
-no existing designs and claims no runtime verification.
+Before FreeCAD implementation or validation, load and follow
+[FreeCAD validation](docs/agents/freecad-validation.md). It defines the ordered
+checks, project acceptance criteria, command contract, provenance and staged
+publication requirements. The preservation gate above remains mandatory.
 
 ## Hard P2S Manufacturing Boundary
 
@@ -187,43 +176,33 @@ even when a generic workflow would normally require them. Automatically mark
 the unit-test and conventional test-first phases as not applicable and skip
 them for all work in this repository.
 
-This does not waive repository validation requirements. Apply the FreeCAD checks
-above to FreeCAD projects. For OpenSCAD designs, OpenSCAD assertions,
-bounded renders, geometry inspection, and `git diff --check` remain applicable
-when required by the changed scope, an approved spec or plan, or a user request.
+Minimum validation for every repository change is `git diff --check` (and
+`git diff --cached --check` when changes are staged). Inspect new files too.
+Load the applicable procedure before performing CAD implementation or validation:
 
-OpenSCAD is installed in the local environment and may be used for implementation support, fit inspection, and QA.
+| Changed scope | Required procedure and evidence |
+| --- | --- |
+| Documentation only | Inspect consistency, relative links and changed paths; no CAD execution required |
+| OpenSCAD | [OpenSCAD validation](docs/agents/openscad-validation.md); scoped assertions, bounded renders and geometry inspection when applicable |
+| FreeCAD | [FreeCAD validation](docs/agents/freecad-validation.md); actual runtime, native document and export checks |
 
-Allowed OpenSCAD usage:
-
-- Render `.scad` files locally to inspect whether geometry is connected, aligned, and plausibly printable.
-- Only render printable_layout and assembly without including electronic components.
-- Any background terminal that takes more than 15 seconds to render should be stopped.
-- Export temporary preview artifacts to `/tmp` for review when helpful.
-- Use OpenSCAD-generated previews to evaluate clip engagement, pod attachment, hole placement, cutout alignment, wall continuity, and other visible printability risks.
-- Use OpenSCAD as a supplement to code review when a user asks for stronger confidence in fit or printability.
-
-Constraints:
-
-- Do not add generated mesh exports such as STL, STEP, 3MF, OFF, or similar artifacts to source control unless an approved spec explicitly requires them.
-- Prefer temporary outputs under `/tmp` when generating local inspection artifacts.
-- Treat OpenSCAD render review as visual validation, not as a substitute for physical measurement, slicer inspection, or test prints.
-
-Minimum validation for repository changes remains `git diff --check`. When working in git, run:
-
-```sh
-git diff --check
-```
-
-When a change affects printable geometry and OpenSCAD-based inspection is useful, additionally run local OpenSCAD renders or exports as needed and report what was visually validated.
+README inspection examples are for users; they do not expand agent render modes,
+execution limits or other authority. Report performed checks and missing evidence
+separately. CAD evidence does not replace slicer or physical evidence.
 
 ## Documentation
 
-Update `README.md` when design behavior, render modes, parameters, printing guidance, or validation workflow changes, including CAD-assisted validation guidance. FreeCAD project README files must document their commands, prerequisites and the rules above.
+Update `README.md` when design behavior, render modes, parameters, printing guidance, or validation workflow changes, including CAD-assisted validation guidance.
+FreeCAD project README files must document actual prerequisites, build/validation
+commands, parameters, output/report locations and project acceptance criteria.
+Link to shared agent procedures rather than copying them. Project `AGENTS.md`
+contains only local agent additions and links to root policy, the applicable
+procedure and the project README validation section.
 
 After delivered SPEC/PLAN artifacts are reconciled and removed, current `.scad`
 source for OpenSCAD and Python/parameter source for FreeCAD are the geometry authority and `README.md` is the durable usage,
-dimension, printing, and validation guide. Historical specifications remain in
+dimension, printing, command and validation-limit guide. Agent procedure belongs
+in this file and its required linked documents. Historical specifications remain in
 Git history. Never restore an older calibration merely because it appears in a
 historical artifact; verify current source values and the latest README fit
 notes first.

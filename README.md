@@ -5,100 +5,46 @@ projects. Existing designs retain their current geometry and CAD system.
 
 ## Choosing a CAD Workflow
 
-At the start of each future spec-plan for a new design, choose OpenSCAD or
-FreeCAD before its SPEC is authored. Agents must ask for that choice unless you
-already supplied it for the design, and record it in the SPEC and PLAN. Changes
-to existing designs retain their CAD system unless you explicitly request
-migration. Repository workflow documentation does not require a CAD choice.
-Existing OpenSCAD source, render, reference-model and validation guidance remains
-applicable to OpenSCAD designs; FreeCAD projects use the workflow below.
-For either system, future specifications must record manually entered dimensions
-and distinguish supplied measurements from chosen CAD dimensions. This workflow
-change uses no hardware measurements or example design dimensions.
+Choose OpenSCAD or FreeCAD when requesting a new design. Existing designs keep
+their CAD system unless migration is requested. Design documentation distinguishes
+supplied measurements from chosen CAD dimensions.
+
+Agent instructions live in [AGENTS.md](AGENTS.md), which requires the applicable
+[FreeCAD](docs/agents/freecad-validation.md) or
+[OpenSCAD](docs/agents/openscad-validation.md) validation procedure. This README
+provides user commands, dimensions, printing guidance and evidence limitations.
 
 ## Future FreeCAD Projects
 
-Each design uses an independent `designs/<project_name>/` directory with this
-default layout (a repository convention, not a mandatory FreeCAD standard):
+Future designs use independent `designs/<project_name>/` directories. Their
+[layout and editable modeling conventions](AGENTS.md#freecad-project-rules)
+include Python source, a native `.FCStd` document, project documentation and
+project-local build/validation scripts. No FreeCAD runner, template or model is
+provided yet; commands must be supplied and verified by each future project.
 
-```text
-AGENTS.md
-README.md
-src/main.py
-src/parameters.py
-src/components/
-scripts/build.sh
-scripts/validate.sh
-models/
-exports/
-```
-
-Future project implementations create these files as appropriate. Keep source
-modules, build scripts, generated models, exports, staging and execution logs
-inside the project. Centralize parameters and reuse component modules without
-duplicating geometry logic; maintenance should change only relevant modules.
-No FreeCAD project, build runner, template, example, model or export is created
-by this documentation change, and no software is installed or runtime verified.
-
-Use one native `.FCStd` assembly document by default, with meaningful groups and
-separate PartDesign bodies for physical components. The document need not use
-an assembly solver or joints merely because it contains an assembly. Multiple
-documents need a documented design-specific reason. Python/parameter source is
-the authoritative design definition; the native document must remain GUI editable.
-Manual GUI edits must be reflected in source to survive regeneration.
-
-Before implementation or amendment work continues on an existing FreeCAD project,
-check the `.FCStd` against the last verified source-generated build using sufficient
-project-maintained build provenance. Timestamps alone cannot establish equivalence.
-Independent edits or uncertain equivalence, including missing provenance, require
-pausing affected work and asking whether you want to keep the edited document's
-changes. Amendment authorization does not waive that decision. Do not overwrite
-the document, regenerate over it or assume permission to discard edits.
-
-If you keep edits, preserve the edited document and reconcile its changes into
-authoritative Python/parameter source before regeneration. Arbitrary GUI
-feature-tree edits cannot be promised automatic conversion into maintainable
-Python. Build any reconciliation candidate separately and validate it before
-replacing the preserved model. An explicit discard decision permits proceeding
-from source. Inability to inspect or reconcile chosen edits blocks affected work;
-it does not permit losing them.
-
-Use the native FreeCAD Python API, constrained Sketcher sketches and native
-PartDesign features such as Pad, Pocket, Hole and Fillet where appropriate. Keep
-meaningful feature names/history, named dimensions and centralized parameters;
-use expressions or spreadsheet aliases where appropriate. Static `Part::Feature`
-solids or meshes cannot substitute for editable native features. STL and STEP
-are supplementary outputs, never the editable master.
+Python/parameter source defines the design; the native document remains GUI
+editable. Manual GUI edits must be preserved and reconciled into source before
+regeneration if you choose to keep them. An agent will ask before proceeding
+when independent edits exist or source equivalence is uncertain.
 
 ### Prerequisites, commands and validation
 
-Future builds, validation and exports run in Linux inside WSL with a Linux FreeCAD
-runtime. Windows FreeCAD is optional for opening/editing `.FCStd`, not required
-for automation. Ordinary WSL Python must not be assumed able to import FreeCAD.
-Inspect the available runtime/version/interfaces before selecting and documenting
-the project's command, preferring supported non-interactive execution. Future
-installation or system-wide configuration requires user permission. Check
-cross-version compatibility before promising Windows interoperability.
+Each future project's README will provide:
 
-Each future project README must document its prerequisites, one complete build
-command and a validation command. The script paths above describe future project
-expectations, not commands implemented by this repository-wide documentation.
-Require actual FreeCAD execution with captured logs, errors and exit status;
-recompute and failed-feature diagnostics; sketch constraint health; non-null valid
-shapes; and expected nonempty component bodies. Save and reopen the native document
-to check persistence. Report missing runtime or GUI evidence truthfully: Python
-parsing alone does not establish a successful CAD build.
+- Linux FreeCAD runtime prerequisites for WSL, supported versions and any verified
+  Windows GUI compatibility.
+- Complete build and validation commands, working directory, arguments, mutation
+  behavior, time limits, failure exit behavior, output paths and report locations.
+- Parameters, supported ranges, expected components, validation tolerances and
+  the representative parameter-change case with its expected geometric effect.
+- Print orientations, dimensions and separate CAD, slicer and physical evidence.
 
-Build into staging and publish only validated outputs, preserving a previously
-valid model on failure and honoring the edited-document decision above. Generate
-a native `.FCStd`, separate STL exports for independently printable parts, and
-support STEP export. Validate repeat builds and a representative parameter change
-when implementing a future project. Keep generated models and exports outside
-source control unless that project's approved PLAN explicitly permits them.
-Unit tests and conventional test-first phases remain prohibited/not applicable;
-CAD, slicer and physical evidence are separate. This documentation-only change
-uses document/diff review and `git diff --check`; CAD renders, slicer checks and
-physical prints do not apply and no such evidence is claimed.
+The scripts are future project conventions, not currently runnable repository
+commands. STL and STEP supplement the editable native document. Generated models
+and exports stay outside source control unless an approved project plan adds them.
+See the [FreeCAD validation procedure](docs/agents/freecad-validation.md) for
+how build results are assessed and preserved. Installation requires permission;
+this documentation does not establish runtime or GUI verification.
 
 ## P2S Manufacturing Limits for Both CAD Systems
 
@@ -121,8 +67,8 @@ downward, subject to an approved design's layout rules.
 
 Assess every independently printed first-layer island, including its footprint,
 area, narrow dimensions, thin necks, growth and height of connection to substantial
-geometry, against its own support polygon until connected. Follow the full
-first-layer requirements in `AGENTS.md`; completed-body stability does not prove
+geometry, against its own support polygon until connected. See the full
+[first-layer assessment policy](AGENTS.md#first-layer-robustness); completed-body stability does not prove
 island adhesion. Keep CAD geometry, slicer first-layer/toolpath inspection and
 physical print evidence separate. Missing slicer evidence is pending, and renders
 or geometry checks do not prove adhesion, fit or a successful print. This
@@ -202,9 +148,8 @@ ignores the angle and flex coordinates; flex range guards still apply. The defau
 is 0.4 mm; supported CAD values are 0 < `moving_clearance_mm` ≤ 0.4 mm. The 0.01 mm
 regression case is not print advice.
 
-Use only `printable_layout` and `assembly`, without electronic components. Bound each
-OpenSCAD invocation to 13 seconds with 1 second kill grace, and inspect error messages
-even if the process exits successfully. For example:
+For agent execution rules, use the [OpenSCAD validation procedure](docs/agents/openscad-validation.md).
+The following bounded user examples inspect layout and assembly without electronics:
 
 ```sh
 mkdir -p /tmp/shed-ventilation-validation
@@ -1134,7 +1079,7 @@ Manual inspection checklist:
 - Confirm `show_electronics`, `show_grove_connector`, `show_ir_led`, `show_labels`, and `show_clearance_guides` independently control their intended visual groups.
 - Confirm the simplified Grove connector and perpendicular cable clearance are adjustable and visible in `assembly` and `clearance` modes when enabled.
 - Confirm the IR LED body, extension envelope, and 17 degree sightline guide are adjustable and visible when enabled.
-- Confirm no generated mesh exports are added. Repository validation remains manual review plus `git diff --check`; do not run OpenSCAD locally in this environment.
+- Confirm no generated mesh exports are added. Agent validation follows [AGENTS.md](AGENTS.md#validation) and the [bounded OpenSCAD procedure](docs/agents/openscad-validation.md).
 
 ## Seeed Grove Base Hat For Raspberry Pi Zero Reference
 
@@ -1252,7 +1197,7 @@ Manual inspection checklist:
 - Confirm `show_pi_zero_reference` displays the reusable Pi Zero stack reference without duplicating Pi Zero source geometry.
 - Confirm `gpio_pin_preview_mode = "above"`, `"below"`, and `"hidden"` control only the visible GPIO pin/pad preview.
 - Confirm `show_gpio_socket_clearance` controls the underside GPIO socket clearance independently.
-- Confirm no generated mesh exports are added. Repository validation remains manual review plus `git diff --check`; do not run OpenSCAD locally in this environment.
+- Confirm no generated mesh exports are added. Agent validation follows [AGENTS.md](AGENTS.md#validation) and the [bounded OpenSCAD procedure](docs/agents/openscad-validation.md).
 
 ## Waveshare ETH/USB HUB HAT Reference
 
@@ -2082,7 +2027,10 @@ openscad -o /tmp/pi_zero_usb_grove_ir_assembly.off -D 'render_mode="assembly"' -
 
 ## Validation Checklist
 
-Optional OpenSCAD inspection commands for users with OpenSCAD installed:
+Optional OpenSCAD inspection commands for users with OpenSCAD installed.
+These user examples include reference/electronics and individual-part modes;
+agents must instead follow the allowed modes and execution limits in the
+[OpenSCAD validation procedure](docs/agents/openscad-validation.md):
 
 ```sh
 openscad --version
