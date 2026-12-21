@@ -17,12 +17,20 @@ import time
 
 PROJECT = Path(__file__).resolve().parents[1]
 BODIES = runpy.run_path(str(PROJECT / "src/parameters.py"))["BODIES"]
+LEGACY_BODIES = ("FrameLeft", "FrameRight", "RailFront", "RailRear")
+if BODIES != (*LEGACY_BODIES, "GridFloor"):
+    raise RuntimeError(f"Expected the five approved body names, got {BODIES}")
 MODEL = Path("models/modular_shoe_rack.FCStd")
-EXPORTS = tuple(Path("exports") / f"{body}.stl" for body in BODIES) + (
-    Path("exports/modular_shoe_rack.step"),
-)
 REPORT = Path("reports/validation.json")
+STEP = Path("exports/modular_shoe_rack.step")
+EXPORTS = (*(Path("exports") / f"{body}.stl" for body in BODIES), STEP)
+LEGACY_OUTPUTS = (MODEL, *(Path("exports") / f"{body}.stl" for body in LEGACY_BODIES), STEP)
 OUTPUTS = (MODEL, *EXPORTS)
+CURRENT_INVENTORY = frozenset(map(str, OUTPUTS))
+INVENTORIES = {
+    frozenset(map(str, LEGACY_OUTPUTS)): "four-stl",
+    CURRENT_INVENTORY: "five-stl",
+}
 RUNTIME = Path(".local/opt/freecad/26.3/FreeCAD_26.3-Linux-x86_64.AppImage")
 RUNTIME_HASH = "e2028091b1e4168ce75f62f49e9a6694932f7865911a712efed1368ee96c39b2"
 TIME_LIMIT = {"build": 180, "validate": 600}
@@ -78,23 +86,32 @@ def preflight():
     if unexpected:
         paths = ", ".join(sorted(str(path) for path in unexpected))
         raise RuntimeError(f"Unexpected native document(s): {paths}. Decide whether to keep the edits.")
-    for name in ("models", "exports", "reports"):
-        project_directory(name)
-
+    project_directory("reports")
+    installed = set()
+    for folder in ("models", "exports"):
+        directory = project_directory(folder)
+        if directory.exists():
+            installed.update(str(path.relative_to(PROJECT)) for path in directory.iterdir())
     report = PROJECT / REPORT
-    for name in ("models", "exports"):
-        directory = PROJECT / name
-        expected = {path.name for path in OUTPUTS if path.parent.name == name}
-        if directory.exists() and {path.name for path in directory.iterdir()} - expected:
-            raise RuntimeError(f"Unexpected entries in {directory}; preserve them before publication.")
-
-    if not any(path_exists(PROJECT / path) for path in (*OUTPUTS, REPORT)):
+    if not installed and not path_exists(report):
         return {}
     try:
         report_hash = file_hash(report)
-        record = json.loads(report.read_text(encoding="utf-8"))
-        hashes = {str(path): file_hash(PROJECT / path) for path in OUTPUTS}
-        if record["status"] != "validated" or record["outputs"] != hashes:
+        contents = report.read_bytes()
+        if hashlib.sha256(contents).hexdigest() != report_hash:
+            raise ValueError("the report changed while being read")
+        record = json.loads(contents.decode("utf-8"))
+        recorded = record["outputs"]
+        if (
+            record["status"] != "validated"
+            or not isinstance(recorded, dict)
+            or frozenset(recorded) not in INVENTORIES
+        ):
+            raise ValueError("the report does not name a validated four- or five-STL set")
+        if installed != recorded.keys():
+            raise ValueError("the installed inventory differs from the validated report")
+        hashes = {path: file_hash(PROJECT / path) for path in recorded}
+        if recorded != hashes:
             raise ValueError("the current files differ from recorded outputs")
     except (OSError, KeyError, TypeError, ValueError, RuntimeError) as error:
         raise RuntimeError(
@@ -102,6 +119,19 @@ def preflight():
             f"decide whether to keep the edits before proceeding ({error})."
         ) from error
     return {**hashes, str(REPORT): report_hash}
+
+
+def previous_output_record(previous, stage, mode):
+    if not previous:
+        return {"inventory": "empty", "disposition": "none", "sha256": {}}
+    inventory = INVENTORIES[frozenset(previous.keys() - {str(REPORT)})]
+    record = {"inventory": inventory, "disposition": "preserved", "sha256": previous}
+    if mode == "validate":
+        record.update(
+            disposition="retained",
+            path=str((stage / "previous").relative_to(PROJECT)),
+        )
+    return record
 
 
 def source_hashes():
@@ -274,6 +304,8 @@ def check_withdrawn(backup, previous):
 
 
 def publish(stage, report, previous, deadline):
+    if report["status"] != "validated" or report["outputs"].keys() != CURRENT_INVENTORY:
+        raise RuntimeError("Publication requires a validated five-STL candidate")
     baseline = stage / "baseline"
     staged_report = stage / "validation.json"
     write_json(staged_report, report)
@@ -294,7 +326,7 @@ def publish(stage, report, previous, deadline):
         # Withdraw the old record before swapping files and publish the new record last.
         for _, destination, saved in moves:
             if path_exists(destination):
-                destination.rename(saved)
+                move_exclusive(destination, saved)
         check_withdrawn(backup, previous)
         remaining(deadline)
         for candidate, destination, _ in (*moves[1:], moves[0]):
@@ -383,6 +415,7 @@ def run_locked(mode, deadline):
             "execution": execution,
             "source": {**source_identity, "sha256": sources},
             "outputs": hashes,
+            "previous_outputs": previous_output_record(previous, stage, mode),
             "status": "validated" if mode == "validate" else "staged",
         }
         write_json(log / "run.json", report)

@@ -1,7 +1,7 @@
 """Inspect native shoe-rack candidates and exports in the FreeCAD console."""
 from dataclasses import asdict
 from itertools import combinations
-from math import isclose, isfinite
+from math import isclose, isfinite, sqrt
 
 import FreeCAD as App
 import Mesh
@@ -21,6 +21,11 @@ FRAME_HISTORY = (
 RAIL_HISTORY = (
     ("HeadedRailPad", "Pad"),
     ("UndersideChannelPocket", "Pocket"),
+)
+FLOOR_HISTORY = (
+    ("GridPanelPad", "Pad"),
+    *((f"HoneycombField{index}Pocket", "Pocket") for index in range(1, 5)),
+    ("FloorRibsPad", "Pad"),
 )
 
 
@@ -48,13 +53,14 @@ def print_shape(shape, name, d):
     """Orient an assembly-space solid on its own plate centered at (128, 128)."""
     oriented = shape.copy()
     zero = App.Vector()
-    if name in p.BODIES[:2]:
+    if name in p.FRAMES:
         angle = 90 if name == "FrameLeft" else -90
         oriented.rotate(zero, App.Vector(0, 1, 0), angle)
     else:
-        require(name in p.BODIES[2:], f"Unknown printable body {name}")
+        require(name in (*p.RAILS, p.FLOOR), f"Unknown printable body {name}")
         oriented.rotate(zero, App.Vector(1, 0, 0), 180)
-        oriented.rotate(zero, App.Vector(0, 0, 1), 45)
+        if name in p.RAILS:
+            oriented.rotate(zero, App.Vector(0, 0, 1), 45)
     box = oriented.BoundBox
     oriented.translate(App.Vector(
         (p.BED - box.XMin - box.XMax) / 2,
@@ -94,6 +100,7 @@ def inspect_sketch(sketch, feature):
             dimensions[constraint.Name] = sketch.getDatum(index).Value
     require(dimensions and all(isfinite(value) for value in dimensions.values()),
             f"{sketch.Name} lacks finite named dimensions")
+    base = sketch.Placement.Base
     return {
         "feature": feature.Name,
         "type": feature.TypeId,
@@ -101,20 +108,49 @@ def inspect_sketch(sketch, feature):
         "constraints": constraints,
         "dimensions_mm": dimensions,
         "length_mm": feature.Length.Value,
-        "sketch_offset_mm": sketch.Placement.Base.z,
+        "sketch_offset_mm": base.z,
+        "sketch_translation_mm": [base.x, base.y, base.z],
         "sketch_expressions": dict(sketch.ExpressionEngine),
     }
 
 
-def inspect_native(doc, d):
-    for obj in doc.Objects:
-        obj.touch()
+def inspect_floor_profiles(profiles, entries, d):
+    ribs = d.rib_centers
+    pockets = entries[1:-1]
+    for index, (entry, left, right) in enumerate(zip(pockets, ribs, ribs[1:]), 1):
+        require("Placement.Base.x" in {key.lstrip(".") for key in entry["sketch_expressions"]},
+                f"Floor field {index} lost its width-dependent position")
+        near_values(entry["sketch_translation_mm"], [(left + right) / 2, 0, 0],
+                    f"Floor field {index} sketch position")
+        require(profiles[index].GeometryCount == 33 * 6,
+                f"Floor field {index} must contain 33 six-sided apertures")
+    for entry in (entries[0], entries[-1]):
+        require(any("Sizing.PanelWidth" in expr for expr in entry["sketch_expressions"].values()),
+                f"{entry['sketch']} lost its native panel width binding")
+    rib_profile = profiles[-1]
+    require(rib_profile.GeometryCount == 4 * len(ribs), "Floor must have five rib profiles")
+    for index, center in enumerate(ribs):
+        points = [rib_profile.Geometry[i].StartPoint for i in range(index * 4, index * 4 + 4)]
+        near_values(
+            [min(point.x for point in points), max(point.x for point in points),
+             min(point.y for point in points), max(point.y for point in points)],
+            [center - d.rib_width / 2, center + d.rib_width / 2, *d.rib_run],
+            f"Floor rib {index + 1} profile",
+        )
+    near(entries[-1]["sketch_offset_mm"], d.grid_thickness, "Floor rib root plane")
+
+
+def inspect_native(doc, d, rebuild=False):
+    if rebuild:
+        for obj in doc.Objects:
+            if obj.TypeId in {"Sketcher::SketchObject", "PartDesign::Pad", "PartDesign::Pocket"}:
+                obj.touch()
     doc.recompute()
     for obj in doc.Objects:
         healthy(obj)
     bodies = {obj.Name: obj for obj in doc.Objects if obj.TypeId == "PartDesign::Body"}
     require(set(bodies) == set(p.BODIES), f"Unexpected native bodies: {list(bodies)}")
-    for group_name, members in (("Frames", p.BODIES[:2]), ("Rails", p.BODIES[2:])):
+    for group_name, members in (("Frames", p.FRAMES), ("Rails", p.RAILS), ("Floor", (p.FLOOR,))):
         group = doc.getObject(group_name)
         require(group and group.TypeId == "App::DocumentObjectGroup"
                 and [body.Name for body in group.Group] == list(members),
@@ -129,22 +165,27 @@ def inspect_native(doc, d):
     require(sizing and sizing.TypeId == "App::VarSet", "Missing editable sizing parameters")
     sizing_mm = {}
     for name, target in (("ShoeWidth", d.shoe), ("ClearWidth", d.clear),
-                         ("OverallWidth", d.width), ("SideThickness", d.side)):
-        sizing_mm[name] = getattr(sizing, name).Value
+                         ("OverallWidth", d.width), ("SideThickness", d.side),
+                         ("PanelWidth", d.panel_width)):
+        property_value = getattr(sizing, name)
+        sizing_mm[name] = property_value if name == "ShoeWidth" else property_value.Value
         near(sizing_mm[name], target, f"Sizing.{name}")
     sizing_expressions = dict(sizing.ExpressionEngine)
-    require({"ClearWidth", "OverallWidth"} <= sizing_expressions.keys(),
+    require({"ClearWidth", "OverallWidth", "PanelWidth"} <= sizing_expressions.keys(),
             "Sizing lost the editable width expressions")
 
     evidence = {}
     shapes = {}
     for index, name in enumerate(p.BODIES):
         body = bodies[name]
-        history = FRAME_HISTORY if index < 2 else RAIL_HISTORY
+        history = FRAME_HISTORY if name in p.FRAMES else RAIL_HISTORY if name in p.RAILS else FLOOR_HISTORY
         profiles = [obj for obj in body.Group if obj.TypeId == "Sketcher::SketchObject"]
         features = [obj for obj in body.Group if obj.TypeId in {"PartDesign::Pad", "PartDesign::Pocket"}]
         require(len(features) == len(history) == len(profiles) and body.Tip == features[-1],
                 f"{name} lost native feature history")
+        require(body.Visibility and features[-1].Visibility
+                and all(not obj.Visibility for obj in [*features[:-1], *profiles]),
+                f"{name} does not show only its final tip")
         entries = []
         for feature, sketch, (stem, kind) in zip(features, profiles, history):
             require(feature.Name.startswith(stem) and feature.TypeId == f"PartDesign::{kind}"
@@ -152,16 +193,21 @@ def inspect_native(doc, d):
                     f"{name} lost its editable {stem} profile or feature")
             solid_shape(feature.Shape, feature.Name)
             entries.append(inspect_sketch(sketch, feature))
-        if index < 2:
+        if name in p.FRAMES:
             xlimits = (0, d.side) if index == 0 else (d.width - d.side, d.width)
             expected = [xlimits[0], 0, 0, xlimits[1], d.depth, d.pitch + d.key_z]
             lengths = [d.side, d.key_x, d.key_x + d.play, d.side, d.rebate]
-        else:
-            y = d.seats[index - 2]
-            expected = [0, y - d.rail / 2, d.bottom, d.width, y + d.rail / 2, d.sole]
+        elif name in p.RAILS:
+            y = d.seats[p.RAILS.index(name)]
+            expected = [0, y - d.rail / 2, d.bottom, d.width, y + d.rail / 2, d.rail_top]
             lengths = [d.rail, d.rail - d.skin]
             require(all(entry["sketch_expressions"] for entry in entries),
                     f"{name} lost its sizing expressions")
+        else:
+            inset = d.side + d.grid_clearance
+            expected = [inset, 0, d.rail_top - d.rib_height, d.width - inset, d.depth, d.sole]
+            lengths = [d.grid_thickness] * (len(FLOOR_HISTORY) - 1) + [d.rib_height]
+            inspect_floor_profiles(profiles, entries, d)
         near_values([entry["length_mm"] for entry in entries], lengths, f"{name} feature lengths")
         shape = body.Shape
         solid_shape(shape, name)
@@ -215,6 +261,8 @@ def compare_native(a, b, description):
                 require(before[key] == after[key], f"{context} changed {key}")
             for key in ("length_mm", "sketch_offset_mm"):
                 near(after[key], before[key], f"{context} {key}")
+            near_values(after["sketch_translation_mm"], before["sketch_translation_mm"],
+                        f"{context} sketch position")
             require(before["dimensions_mm"].keys() == after["dimensions_mm"].keys(),
                     f"{context} changed named dimensions")
             for key, value in before["dimensions_mm"].items():
@@ -232,6 +280,20 @@ def inspect_exports(doc, d, path):
     for body in bodies:
         shape = print_shape(body.Shape, body.Name, d)
         expected = bounds(shape.BoundBox)
+        size = [maximum - minimum for minimum, maximum in zip(expected[:3], expected[3:])]
+        if body.Name in p.FRAMES:
+            target = [d.pitch + d.key_z, d.depth, d.side]
+        elif body.Name in p.RAILS:
+            span = (d.width + d.rail) / sqrt(2)
+            target = [span, span, d.rail]
+        else:
+            target = [d.panel_width, d.depth, d.grid_thickness + d.rib_height]
+        near_values(size, target, f"{body.Name} CAD print extents")
+        require(all(0 < axis <= p.BED for axis in size),
+                f"{body.Name} exceeds the P2S nominal build volume: {size}")
+        near_values([(expected[i] + expected[i + 3]) / 2 for i in range(2)],
+                    [p.BED / 2] * 2, f"{body.Name} print center")
+        near(expected[2], 0, f"{body.Name} print bed plane")
         mesh = MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.05,
                                       AngularDeflection=0.1, Relative=False)
         out = path / f"{body.Name}.stl"
@@ -244,6 +306,9 @@ def inspect_exports(doc, d, path):
                 f"{out.name} must be a closed, positive, manifold mesh without self-intersections")
         measured = bounds(reopened.BoundBox)
         near_values(measured, expected, f"{out.name} print bounds", p.MESH_TOL)
+        require(all(0 < maximum - minimum <= p.BED
+                    for minimum, maximum in zip(measured[:3], measured[3:])),
+                f"{out.name} exceeds the P2S nominal build volume")
         require(isclose(reopened.Volume, shape.Volume, rel_tol=p.VOLUME_REL),
                 f"{out.name} mesh volume does not match {body.Name}")
         stls[body.Name] = {"bounds_mm": measured, "volume_mm3": reopened.Volume,
@@ -252,7 +317,7 @@ def inspect_exports(doc, d, path):
     Part.export(bodies, str(out))
     nonempty(out)
     solids = list(Part.read(str(out)).Solids)
-    require(len(solids) == len(bodies), "STEP must contain four assembly solids")
+    require(len(solids) == len(bodies), f"STEP must contain {len(bodies)} assembly solids")
     step = {}
     for body in bodies:
         expected = bounds(body.Shape.BoundBox)
@@ -268,6 +333,7 @@ def inspect_exports(doc, d, path):
     return {"stl": stls, "step": step, "stl_coordinates": {
         "frame_left_y_degrees": 90, "frame_right_y_degrees": -90,
         "rails_x_degrees": 180, "rails_z_degrees_after_flip": 45,
+        "floor_x_degrees": 180,
         "plate_center_mm": [p.BED / 2, p.BED / 2], "bottom_z_mm": 0,
     }}
 
@@ -285,7 +351,7 @@ def inspect_candidate(assembly, d, path, export):
     doc = App.openDocument(str(model))
     require(doc is not None, f"Could not reopen {model}")
     try:
-        reopened = inspect_native(doc, d)
+        reopened = inspect_native(doc, d, rebuild=True)
         compare_native(built, reopened, "Save and reopen")
         reopened.update(parameters=asdict(d), persistence_verified=True)
         if export:
@@ -295,43 +361,82 @@ def inspect_candidate(assembly, d, path, export):
         App.closeDocument(doc.Name)
 
 
-def compare(results):
-    baseline, narrow = results["baseline"], results["narrow"]
-    compare_native(baseline, results["repeat"], "Independent baseline repeat")
-    baseline = results.get("reference", baseline)
-    near(baseline["sizing_mm"]["OverallWidth"] - narrow["sizing_mm"]["OverallWidth"], 10,
-         "Width change at 110 mm")
-    near(baseline["sizing_mm"]["ClearWidth"] - narrow["sizing_mm"]["ClearWidth"], 10,
-         "Clear width change at 110 mm")
-    for index, name in enumerate(p.BODIES):
-        left, right = baseline["bodies"][name], narrow["bodies"][name]
+def compare_width(case, reference, width_delta, label):
+    for parameter in ("ClearWidth", "OverallWidth", "PanelWidth"):
+        near(case["sizing_mm"][parameter] - reference["sizing_mm"][parameter],
+             width_delta, f"{label} {parameter} change")
+    for name in p.BODIES:
+        left, right = reference["bodies"][name], case["bodies"][name]
         for key in ("solid_count", "expressions"):
-            require(left[key] == right[key], f"Narrow case changed {name} {key}")
+            require(left[key] == right[key], f"{label} changed {name} {key}")
         near_values(right["rotation_quaternion"], left["rotation_quaternion"], name)
         expected = list(left["bounds_mm"])
-        if index == 1:
-            expected[0] -= 10
-        if index > 0:
-            expected[3] -= 10
-        near_values(right["bounds_mm"], expected, f"Narrow {name} bounds")
+        if name == p.FRAMES[1]:
+            expected[0] += width_delta
+        if name != p.FRAMES[0]:
+            expected[3] += width_delta
+        near_values(right["bounds_mm"], expected, f"{label} {name} bounds")
         require(len(left["history"]) == len(right["history"]),
-                f"Narrow case changed {name} history length")
+                f"{label} changed {name} history length")
         for before, after in zip(left["history"], right["history"]):
+            context = f"{label} {name}/{before['feature']}"
             for key in ("feature", "type", "sketch", "constraints", "sketch_expressions"):
-                require(before[key] == after[key], f"Narrow case changed {name} {key}")
+                require(before[key] == after[key], f"{context} changed {key}")
             for key in ("length_mm", "sketch_offset_mm"):
-                near(after[key], before[key], f"Narrow {name} {key}")
+                near(after[key], before[key], f"{context} {key}")
             require(before["dimensions_mm"].keys() == after["dimensions_mm"].keys(),
-                    f"Narrow case changed {name} dimension names")
+                    f"{context} changed dimension names")
             driven = {path.lstrip(".") for path in before["sketch_expressions"]}
             for key, value in before["dimensions_mm"].items():
-                change = 10 if f"Constraints.{key}" in driven else 0
-                near(after["dimensions_mm"][key], value - change, f"Narrow {name}/{key}")
+                if f"Constraints.{key}" not in driven:
+                    near(after["dimensions_mm"][key], value, f"{context}/{key}")
+                elif name in p.RAILS:
+                    near(after["dimensions_mm"][key], value + width_delta, f"{context}/{key}")
+
+
+def compare(results, baseline_model):
+    baseline = results["baseline"]
+    compare_native(baseline, results["repeat"], "Independent baseline repeat")
+    reference = results.get("reference", baseline)
+    widths = {}
+    for case, width, clear, outside, panel in (
+        (results["narrow"], 100, 210, 226, 209),
+        (reference, 105, 220, 236, 219),
+        (results["wide"], 110, 230, 246, 229),
+    ):
+        names = ("ShoeWidth", "ClearWidth", "OverallWidth", "PanelWidth")
+        actual = [case["sizing_mm"][name] for name in names]
+        near_values(actual, [width, clear, outside, panel], f"W{width} sizing table")
+        compare_width(case, reference, outside - 236, f"W{width}")
+        widths[str(width)] = dict(zip(names, actual))
+
+    doc = App.openDocument(str(baseline_model))
+    require(doc is not None, f"Could not reopen {baseline_model} for native resizing")
+    resized = []
+    native_bounds = []
+    try:
+        sizing = doc.getObject("Sizing")
+        require(sizing.getTypeIdOfProperty("ShoeWidth") == "App::PropertyFloatConstraint",
+                "Native shoe width is missing input limits")
+        for attempt, bound in ((p.SHOE_MIN - 1, p.SHOE_MIN), (p.SHOE_MAX + 1, p.SHOE_MAX)):
+            sizing.ShoeWidth = attempt
+            near(sizing.ShoeWidth, bound, "Native width input boundary")
+            native_bounds.append(sizing.ShoeWidth)
+        for key in ("narrow", "wide", "baseline"):
+            case = results[key]
+            d = p.Dimensions(**case["parameters"])
+            sizing.ShoeWidth = d.shoe
+            actual = inspect_native(doc, d)
+            compare_native(case, actual, f"Reopened sizing at W{d.shoe:g}")
+            resized.append(d.shoe)
+    finally:
+        App.closeDocument(doc.Name)
     results["comparison"] = {
         "repeat_matches_baseline": True,
-        "narrow_shoe_width_mm": narrow["sizing_mm"]["ShoeWidth"],
-        "narrow_rail_span_reduction_mm": 10,
-        "frame_profile_and_seat_dimensions_preserved": True,
+        "width_table_mm": widths,
+        "unsaved_native_width_sequence_mm": resized,
+        "native_width_input_bounds_mm": native_bounds,
+        "native_width_variations_match_regenerated_cases": True,
     }
 
 
@@ -349,7 +454,14 @@ def box(x, y, z, dx, dy, dz):
 
 
 def clear_of(a, b, label):
-    if a.BoundBox.intersect(b.BoundBox) and a.common(b).Volume > p.INTERFERENCE:
+    first, second = a.BoundBox, b.BoundBox
+    # Coincident bearing planes have no positive-volume overlap.
+    overlaps = (
+        min(first.XMax, second.XMax) - max(first.XMin, second.XMin),
+        min(first.YMax, second.YMax) - max(first.YMin, second.YMin),
+        min(first.ZMax, second.ZMax) - max(first.ZMin, second.ZMin),
+    )
+    if min(overlaps) > 0 and a.common(b).Volume > p.INTERFERENCE:
         raise ValueError(f"Interference during {label}")
 
 
@@ -406,30 +518,8 @@ def joints(d, frames, rails):
             seats.append(measured(area, d.head*d.rail + (d.side-d.head)*d.neck, "rail seat"))
     return dict(seat_mm2=seats, lift_mm=travel, drop_mm=d.drop, overlap_mm=d.overlap,
                 play_mm=d.play, throat_wall_mm=d.foot - d.front - d.rail/2 - d.play,
-                top_wall_mm=d.seat_top - d.entry - d.rail - d.play)
-
-
-def shoes(d, shapes):
-    start = (d.depth - d.length) / 2
-    xs = [d.side + d.margin, d.side + d.margin + d.shoe + d.gap]
-    pair = [box(x, start, d.sole, d.shoe, d.length, d.height) for x in xs]
-    # The swept interval begins with the entire shoe forward of Y=0.
-    sweeps = [box(x, -d.length, d.sole, d.shoe, d.length * 2 + start, d.height) for x in xs]
-    contacts = []
-    for i, sweep in enumerate(sweeps):
-        clear_of(sweep, pair[1-i], "single shoe with neighbor")
-        for shape in shapes:
-            clear_of(sweep, shape, "shoe insertion")
-            clear_of(sweep, moved(shape, z=d.pitch), "shoe below next level")
-        for support in shapes[2:]:
-            faces = bearing(support, pair[i], d.sole)
-            area = measured(sum(face.Area for face in faces), d.shoe*d.rail, "sole contact")
-            contacts.append(area)
-    # Both trajectories stay disjoint even if begun at different times.
-    clear_of(*sweeps, "paired insertion")
-    return dict(sole_contacts_mm2=contacts, y_sweep_mm=[-d.length, start+d.length],
-                overhang_mm=-start, upper_clearance_mm=d.pitch - d.rail - d.height,
-                paths=["single left", "single right", "paired", "reverse of each"])
+                top_wall_mm=d.seat_top - d.entry - d.rail - d.play,
+                retaining_stock_mm=d.side - d.rebate)
 
 
 def hull(points):
@@ -461,8 +551,9 @@ def margin(polygon, x, y):
 def stacking(d, shapes):
     floor = box(0, 0, -1, d.width, d.depth, 1)
     contacts = []
-    shoulders = []
-    for i, frame_shape in enumerate(shapes[:2]):
+    measured_tip_gaps = []
+    stack_key_tips = []
+    for i, frame_shape in enumerate(shapes[:len(p.FRAMES)]):
         above = moved(frame_shape, z=d.pitch)
         clear_of(above, frame_shape, "stacking")
         # From initial contact to seating the full bounding prism of each
@@ -470,54 +561,88 @@ def stacking(d, shapes):
         u = d.side - d.key_x if i == 0 else d.width - d.side
         for y in d.keys:
             prism = box(u, y-d.key_y/2, d.pitch, d.key_x, d.key_y, d.key_z)
-            measured(frame_shape.common(prism).Volume,
-                     d.key_x * (d.key_y*d.key_z - d.lead**2), "chamfered key")
+            key = frame_shape.common(prism)
+            measured(key.Volume, d.key_x * (d.key_y*d.key_z - d.lead**2), "chamfered key")
+            measured(key.BoundBox.ZMax, d.pitch + d.key_z, "key tip elevation")
             gauge = box(u-d.play if i == 0 else u, y-d.key_y/2-d.play, 0,
                         d.key_x + d.play, d.key_y+2*d.play, d.socket)
             clear_of(gauge, frame_shape, "socket insertion")
             wall = box(0 if i == 0 else d.width - d.side, y-d.key_y/2-d.play, 0,
                        d.side, d.key_y+2*d.play, d.socket)
             measured(wall.common(frame_shape).Volume, wall.Volume - gauge.Volume, "socket wall")
+            # A witness strictly inside the socket finds the actual roof.
+            witness = box(u + d.key_x/4, y - d.key_y/4, 0,
+                          d.key_x/2, d.key_y/2, d.bottom)
+            ceiling = frame_shape.common(witness).BoundBox.ZMin
+            measured(ceiling, d.socket, "socket roof")
+            tip_height = key.BoundBox.ZMax - d.pitch
+            measured_tip_gaps.append(measured(ceiling - tip_height,
+                                              d.socket - d.key_z, "tip gap"))
+            stack_key_tips.append(tip_height)
         contacts += bearing(floor, frame_shape, 0)
-        shoulders += bearing(frame_shape, above, d.pitch)
 
     area = d.foot*d.side - (d.key_x+d.play)*(d.key_y+2*d.play)
-    for faces in (contacts, shoulders):
-        if len(faces) != 4:
-            raise ValueError("Missing floor or shoulder contacts")
-        for face in faces:
-            measured(face.Area, area, "support land")
-    polygons = [hull(v for f in faces for v in f.Vertexes) for faces in (contacts, shoulders)]
+    def support(faces, z):
+        require(len(faces) == 4, "Missing floor or shoulder contacts")
+        areas = [measured(face.Area, area, "support land") for face in faces]
+        polygon = hull(vertex for face in faces for vertex in face.Vertexes)
+        return dict(z_mm=z, areas_mm2=areas, polygon_mm=polygon)
+
+    supports = [support(contacts, 0)]
     levels = [[moved(shape, z=i*d.pitch) for shape in shapes] for i in range(p.MAX_LEVELS)]
+    frame_count = len(p.FRAMES)
     for i, level in enumerate(levels):
-        measured(level[2].BoundBox.ZMax, d.sole+i*d.pitch, "sole pitch")
+        measured(level[p.BODIES.index(p.FLOOR)].BoundBox.ZMax, d.sole+i*d.pitch, "sole pitch")
         for previous in levels[:i]:
             for lower in previous:
                 for upper in level:
                     clear_of(lower, upper, "level repetition")
+        if i:
+            plane = i * d.pitch
+            previous = levels[i - 1]
+            patches = [face for lower, upper in zip(previous[:frame_count], level[:frame_count])
+                       for face in bearing(lower, upper, plane)]
+            supports.append(support(patches, plane))
+            # For an upward approach or release, only the previous frame keys
+            # can overlap the moving level's Z interval. The open sockets and
+            # full-profile key gauges above prove clearance while they overlap.
+            require(all(shape.BoundBox.ZMax < plane for shape in previous[frame_count:])
+                    and all(shape.BoundBox.ZMin > plane + max(stack_key_tips)
+                            for shape in level[frame_count:]),
+                    "Non-frame bodies enter the vertical stacking sweep")
+            supports[-1].update(
+                tip_gaps_mm=measured_tip_gaps,
+                key_overlap_travel_mm=max(stack_key_tips),
+                vertical_approach_and_release_verified=True,
+            )
 
     masses = [(s.Volume*p.DENSITY/1000, s.Solids[0].CenterOfMass.x, s.Solids[0].CenterOfMass.y) for s in shapes]
     rack_mass = sum(m for m, _, _ in masses)
     left = d.side + d.margin + d.shoe/2
     right = d.width - left
     margins = {}
-    for count in range(1, p.MAX_LEVELS+1):
-        for base in range(count):
-            # Only the levels resting on this interface contribute to its moment.
-            n = count - base
-            scenarios = {"empty": [], "paired": [left, right]*n, "left": [left]*n,
-                         "right": [right]*n, "top_left": [left], "top_right": [right],
-                         "top_pair": [left, right]}
-            row = {}
-            for case, xs in scenarios.items():
-                loads = masses*n + [(p.SHOE_GRAMS, x, d.depth/2) for x in xs]
-                total = sum(m for m, _, _ in loads)
-                x = sum(m*x for m, x, _ in loads)/total
-                y = sum(m*y for m, _, y in loads)/total
-                row[case] = margin(polygons[int(base > 0)], x, y)
-            margins[f"{count} levels at Z{base*d.pitch}"] = row
-    return dict(contact_each_mm2=area, polygons_mm=polygons, rack_g=rack_mass,
-                tip_gap_mm=d.socket-d.key_z, signed_margins_mm=margins)
+    for footwear, _, _, _ in d.footwear:
+        margins[footwear] = {}
+        for count in range(1, p.MAX_LEVELS + 1):
+            for base in range(count):
+                # Levels above the interface contribute to the moment. Both
+                # reference types use the same lane centers and item mass.
+                n = count - base
+                scenarios = {
+                    "empty": [], "paired": [left, right] * n, "left": [left] * n,
+                    "right": [right] * n, "top_left": [left], "top_right": [right],
+                    "top_pair": [left, right],
+                }
+                row = {}
+                for case, xs in scenarios.items():
+                    loads = masses * n + [(p.SHOE_GRAMS, x, d.depth / 2) for x in xs]
+                    total = sum(m for m, _, _ in loads)
+                    x = sum(m * x for m, x, _ in loads) / total
+                    y = sum(m * y for m, _, y in loads) / total
+                    row[case] = margin(supports[base]["polygon_mm"], x, y)
+                margins[footwear][f"{count} levels at Z{base * d.pitch}"] = row
+    return dict(contact_each_mm2=area, supports=supports, rack_g=rack_mass,
+                tip_gaps_mm=measured_tip_gaps, signed_margins_mm=margins)
 
 
 def plate(shape, name, d):
@@ -532,24 +657,39 @@ def plate(shape, name, d):
         raise ValueError(f"Expected one connected bed island for {name}")
     island = starts[0]
     polygon = hull(island.Vertexes)
-    is_frame = name.startswith("Frame")
-    expected = ([d.side, d.depth, d.pitch+d.key_z] if is_frame
-                else [d.rail, (d.width + d.rail)/2**0.5, (d.width + d.rail)/2**0.5])
-    for actual, target in zip(sorted(extents), sorted(expected)):
-        measured(actual, target, "plate extent")
-    measured(extents[2], d.side if is_frame else d.rail, "print height")
+    if name in p.FRAMES:
+        expected = [d.pitch + d.key_z, d.depth, d.side]
+        sections = dict(post=d.post, diagonal=d.web, key=d.key_y, rebate_depth=d.rebate)
+        neck = d.web
+    elif name in p.RAILS:
+        diagonal = (d.width + d.rail) / 2**0.5
+        expected = [diagonal, diagonal, d.rail]
+        sections = dict(strip=d.rail, skin=d.skin, rib=d.web, head=d.head)
+        neck = d.neck
+    else:
+        expected = [d.panel_width, d.depth, d.grid_thickness + d.rib_height]
+        sections = dict(web=d.web, border_min=d.grid_border, bearing_band=d.bearing_depth,
+                        root=d.rib_width, rib_height=d.rib_height, cell_flats=d.hex_flats)
+        neck = d.web
+    near_values(extents, expected, f"{name} plate extent")
     # These are prismatic sections. Between successive vertex planes both
     # volume and XY first moments vary linearly, so the projected center
     # stays on the segment between endpoint projections.
     breaks = {round(v.Point.z, 7) for v in posed.Vertexes}
-    heights = sorted({p.LAYER, 2*p.LAYER} | {h for h in breaks if h > 0})
+    heights = {p.LAYER, 2*p.LAYER} | {h for h in breaks if h > 0}
+    if name == p.FLOOR:
+        heights.update(d.grid_thickness + layer*p.LAYER for layer in (1, 2))
     growth = []
-    for z in heights:
+    previous_z = previous_volume = 0.0
+    for z in sorted(heights):
         part = posed.common(box(0, 0, 0, p.BED, p.BED, z))
         if len(part.Solids) != 1:
             raise ValueError(f"Floating section in {name} up to {z}")
         x, y = part.Solids[0].CenterOfMass.x, part.Solids[0].CenterOfMass.y
-        growth.append(dict(z=z, xy=[x, y], margin_mm=margin(polygon, x, y)))
+        growth.append(dict(z=z, xy=[x, y], margin_mm=margin(polygon, x, y),
+                           accumulated_mm3=part.Volume,
+                           interval_mean_area_mm2=(part.Volume-previous_volume)/(z-previous_z)))
+        previous_z, previous_volume = z, part.Volume
         if z == p.LAYER:
             measured(part.Volume, island.Area*z, "continuous first layer")
     # Retain exact planar loops separately from the convex support polygon.
@@ -558,41 +698,68 @@ def plate(shape, name, d):
 
     contours = dict(outer=outline(island.OuterWire),
                     openings=[outline(w) for w in island.Wires if not w.isSame(island.OuterWire)])
-    sections = (dict(post=d.post, diagonal=d.web, key=d.key_y, rebate_depth=d.rebate)
-                if is_frame else dict(strip=d.rail, skin=d.skin, rib=d.web, head=d.head))
     return dict(extents_mm=extents, footprint_mm2=island.Area, polygon_mm=polygon,
                 footprint_loops_mm=contours, sections_mm=sections,
-                connected_from_mm=0, neck_mm=d.web if is_frame else d.neck,
-                growth=growth, socket_bridge_mm=d.key_y+2*d.play if is_frame else 0)
+                centered_edge_margins_mm=[(p.BED - extent) / 2 for extent in extents[:2]],
+                connected_from_mm=0, neck_mm=neck, growth=growth,
+                socket_bridge_mm=d.key_y+2*d.play if name in p.FRAMES else 0)
 
 
 def manufacturing(stage, results):
     from components import rail
+    from floor_checks import inspect_floor
+
     report = {}
-    for key in ("baseline", "narrow", "heavy"):
+    for key in ("baseline", "narrow", "wide", "alternate", "reference"):
+        if key not in results:
+            continue
         d = p.Dimensions(**results[key]["parameters"])
         doc = App.openDocument(str(stage / key / "models/modular_shoe_rack.FCStd"))
         try:
             doc.recompute()
-            shapes = [doc.getObject(name).Shape.copy() for name in p.BODIES]
-            for a, b in combinations(shapes, 2):
-                clear_of(a, b, "assembly")
-            volumes = {name: shape.Volume/1000 for name, shape in zip(p.BODIES, shapes)}
-            pair = sum(volumes[name] for name in p.BODIES[2:])
-            if pair >= p.DECK_CM3:
-                raise ValueError("Both rails must use less than the comparison deck")
+            shapes = {name: doc.getObject(name).Shape.copy() for name in p.BODIES}
+            for first, second in combinations(shapes.values(), 2):
+                clear_of(first, second, "assembly")
+            assembly_bounds = (
+                [min(getattr(shape.BoundBox, coordinate) for shape in shapes.values())
+                 for coordinate in ("XMin", "YMin", "ZMin")]
+                + [max(getattr(shape.BoundBox, coordinate) for shape in shapes.values())
+                   for coordinate in ("XMax", "YMax", "ZMax")]
+            )
+            near_values(assembly_bounds, [0, 0, 0, d.width, d.depth, d.pitch + d.key_z],
+                        "whole level nominal bounds")
+            require(max(assembly_bounds[3:5]) <= p.BED, "Whole rack exceeds footprint")
+
+            volumes = {name: shape.Volume / 1000 for name, shape in shapes.items()}
+            pair = sum(volumes[name] for name in p.RAILS)
+            require(pair < p.DECK_CM3, "Both rails must use less than the comparison deck")
             section = rail.section(d)
-            measured(shapes[2].Volume, section["area_mm2"]*(d.width - 2*d.inset)
-                     + 2*d.rail*(d.head*d.rail + (d.inset-d.head)*d.neck), "rail volume")
+            expected_rail = (section["area_mm2"] * (d.width - 2 * d.inset)
+                             + 2 * d.rail * (d.head * d.rail + (d.inset - d.head) * d.neck))
+            for name in p.RAILS:
+                measured(shapes[name].Volume, expected_rail, "rail volume")
+            sheet = d.panel_width * d.depth * d.grid_thickness / 1000
+            panel = volumes[p.FLOOR]
             report[key] = dict(
+                assembly_bounds_mm=assembly_bounds, web_mm=d.web,
                 volumes_cm3=volumes, total_cm3=sum(volumes.values()), rails_cm3=pair,
-                saving_percent=100*(1-pair/p.DECK_CM3), midspan=section,
-                joints=joints(d, shapes[:2], shapes[2:]), shoes=shoes(d, shapes),
-                stack=stacking(d, shapes),
-                plates={n: plate(s, n, d) for n, s in zip(p.BODIES, shapes)},
+                rail_saving_percent=100 * (1 - pair / p.DECK_CM3), midspan=section,
+                panel_cm3=panel, solid_sheet_cm3=sheet, grid_plus_rails_cm3=panel + pair,
+                panel_saving_percent=100 * (1 - panel / sheet), nominal_nozzle_mm=0.4,
+                joints=joints(d, [shapes[name] for name in p.FRAMES],
+                             [shapes[name] for name in p.RAILS]),
+                floor=inspect_floor(d, list(shapes.values())),
+                stack=stacking(d, list(shapes.values())),
+                plates={name: plate(shape, name, d) for name, shape in shapes.items()},
             )
         finally:
             App.closeDocument(doc.Name)
-    if report["baseline"]["total_cm3"] >= report["heavy"]["total_cm3"]:
-        raise ValueError("Selected section no longer minimizes whole-level volume")
+    comparison = [report["baseline"], report["alternate"]]
+    selected = min(comparison, key=lambda case: (case["total_cm3"], -case["midspan"]["inertia_mm4"]))
+    require(selected is report["baseline"],
+            f"Set SELECTED_WEB to {selected['web_mm']:g} mm and rerun the selected baseline")
+    report["material_selection"] = {
+        "selected_web_mm": selected["web_mm"],
+        "basis": "Lowest complete feasible CAD volume, then highest rail section second moment",
+    }
     return report

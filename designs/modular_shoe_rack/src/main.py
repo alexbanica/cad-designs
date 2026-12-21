@@ -3,7 +3,7 @@ import json
 import os
 import sys
 import traceback
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 
 import FreeCAD as App
@@ -13,16 +13,21 @@ import Sketcher
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import parameters as p
-from components import frame, rail
+from components import floor, frame, rail
 
 
-def profile_builder(doc, body, d, is_rail):
+def profile_builder(doc, body, d, is_rail=False):
     """Lock each shared vertex by two named dimensions, keeping span parametric."""
-    def feature(name, loops, length, offset=0, pocket=False):
+    def feature(name, loops, length, offset=0, pocket=False, x_expressions=None,
+                x_placement=None):
+        x_expressions = x_expressions or {}
         sketch = body.newObject("Sketcher::SketchObject", name + "Profile")
-        sketch.Placement = App.Placement(App.Vector(0, 0, offset), App.Rotation())
+        x_offset = x_placement[0] if x_placement else 0
+        sketch.Placement = App.Placement(App.Vector(x_offset, 0, offset), App.Rotation())
+        if x_placement:
+            sketch.setExpression("Placement.Base.x", x_placement[1])
         edges, constraints, labels = [], [], {}
-        for loop in loops:
+        for loop_index, loop in enumerate(loops):
             start = len(edges)
             points = [App.Vector(u, v, 0) for u, v in loop]
             for j, a in enumerate(points):
@@ -31,15 +36,17 @@ def profile_builder(doc, body, d, is_rail):
                 edges.append(Part.LineSegment(a, points[nxt]))
                 constraints.append(Sketcher.Constraint("Coincident", i, 2, start + nxt, 1))
                 for axis, value in (("X", a.x), ("Y", a.y)):
-                    labels[len(constraints)] = (axis + str(i + 1), value)
+                    labels[len(constraints)] = (axis + str(i + 1), value,
+                                               x_expressions.get((loop_index, j)) if axis == "X" else None)
                     constraints.append(Sketcher.Constraint("Distance" + axis, i, 1, value))
         sketch.addGeometry(edges, False)
         sketch.addConstraint(constraints)
-        for index, (label, value) in labels.items():
+        for index, (label, value, expression) in labels.items():
             sketch.renameConstraint(index, label)
             if is_rail and label.startswith("X") and value > d.width / 2:
-                sketch.setExpression("Constraints." + label,
-                                     f"Sizing.OverallWidth - {d.width - value} mm")
+                expression = f"Sizing.OverallWidth - {d.width - value} mm"
+            if expression:
+                sketch.setExpression("Constraints." + label, expression)
         doc.recompute()
         kind = "Pocket" if pocket else "Pad"
         solid = body.newObject("PartDesign::" + kind, name)
@@ -59,20 +66,26 @@ def profile_builder(doc, body, d, is_rail):
 def assembly(d):
     doc = App.newDocument("ModularShoeRack")
     sizing = doc.addObject("App::VarSet", "Sizing")
-    for key, value in (("ShoeWidth", d.shoe), ("SideThickness", d.side),
-                       ("ClearWidth", d.clear), ("OverallWidth", d.width)):
+    sizing.addProperty("App::PropertyFloatConstraint", "ShoeWidth", "Fit",
+                       "External shoe width in millimeters")
+    sizing.ShoeWidth = (d.shoe, p.SHOE_MIN, p.SHOE_MAX, 0.1)
+    for key, value in (("SideThickness", d.side),
+                       ("ClearWidth", d.clear), ("OverallWidth", d.width),
+                       ("PanelWidth", d.panel_width)):
         sizing.addProperty("App::PropertyLength", key, "Fit")
         setattr(sizing, key, value)
     sizing.setEditorMode("SideThickness", 1)
-    sizing.setExpression("ClearWidth", f"2 * ShoeWidth + {d.gap + 2 * d.margin} mm")
+    sizing.setExpression("ClearWidth", f"2 mm * ShoeWidth + {d.gap + 2 * d.margin} mm")
     sizing.setExpression("OverallWidth", "ClearWidth + 2 * SideThickness")
+    sizing.setExpression("PanelWidth", f"ClearWidth - {2 * d.grid_clearance} mm")
     frames = doc.addObject("App::DocumentObjectGroup", "Frames")
     rails = doc.addObject("App::DocumentObjectGroup", "Rails")
+    floor_group = doc.addObject("App::DocumentObjectGroup", "Floor")
     for index, name in enumerate(p.BODIES):
         body = doc.addObject("PartDesign::Body", name)
-        if index < 2:
+        if name in p.FRAMES:
             frames.addObject(body)
-            frame.build(d, profile_builder(doc, body, d, False))
+            frame.build(d, profile_builder(doc, body, d))
             sign = -1 if index == 0 else 1
             base = App.Vector(d.side, d.depth, 0) if index == 0 else App.Vector(d.width-d.side, 0, 0)
             rotation = App.Rotation(App.Vector(0, sign, 0), App.Vector(0, 0, 1),
@@ -80,10 +93,19 @@ def assembly(d):
             body.Placement = App.Placement(base, rotation)
             if index == 1:
                 body.setExpression("Placement.Base.x", "Sizing.OverallWidth - Sizing.SideThickness")
-        else:
+        elif name in p.RAILS:
             rails.addObject(body)
             rail.build(d, profile_builder(doc, body, d, True))
-            body.Placement = App.Placement(App.Vector(0, d.seats[index-2], d.bottom), App.Rotation())
+            body.Placement = App.Placement(App.Vector(0, d.seats[p.RAILS.index(name)], d.bottom), App.Rotation())
+        else:
+            floor_group.addObject(body)
+            floor.build(d, profile_builder(doc, body, d))
+            body.Placement = App.Placement(
+                App.Vector(d.width - d.side - d.grid_clearance, 0, d.sole),
+                App.Rotation(App.Vector(0, 1, 0), 180),
+            )
+            body.setExpression("Placement.Base.x",
+                               f"Sizing.OverallWidth - Sizing.SideThickness - {d.grid_clearance} mm")
         doc.recompute()
     return doc
 
@@ -97,13 +119,15 @@ def execute():
     baseline = inspect_candidate(assembly, d, stage / "baseline", mode == "validate")
     results["baseline"] = baseline
     if mode == "validate":
-        for key, case in (("repeat", d), ("narrow", p.Dimensions(110)),
-                          ("heavy", p.Dimensions(web=p.HEAVY))):
+        alternate_web = p.HEAVY if d.web == p.LIGHT else p.LIGHT
+        for key, case in (("repeat", d), ("narrow", replace(d, shoe=p.SHOE_MIN)),
+                          ("wide", replace(d, shoe=p.SHOE_MAX)),
+                          ("alternate", replace(d, web=alternate_web))):
             results[key] = inspect_candidate(assembly, case, stage / key, True)
-        if d.shoe != 115:
-            results["reference"] = inspect_candidate(assembly, p.Dimensions(115),
+        if d.shoe != 105:
+            results["reference"] = inspect_candidate(assembly, replace(d, shoe=105),
                                                       stage / "reference", True)
-        compare(results)
+        compare(results, stage / "baseline" / "models" / "modular_shoe_rack.FCStd")
         results["manufacturing"] = manufacturing(stage, results)
     report = {
         "runtime": App.Version(),

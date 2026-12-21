@@ -18,9 +18,11 @@ provides user commands, dimensions, printing guidance and evidence limitations.
 FreeCAD designs use independent `designs/<project_name>/` directories and the
 [layout and editable modeling conventions](AGENTS.md#freecad-project-rules).
 The [modular shoe rack](designs/modular_shoe_rack/README.md) holds one pair
-per level. Print the same two side frames and two rails for each additional
-level. The project guide covers shoe measurements, assembly, print poses and
-the verified FreeCAD 26.3 commands for Linux in WSL.
+per level with two side frames, two keyed rails and one removable, one-piece
+honeycomb floor. The default assembly is 236 × 210 × 176 mm and its panel is
+219 × 210 mm. Print the same five-part set for each additional level. The
+project guide covers shoe measurements, assembly, print poses and the verified
+FreeCAD 26.3 commands for Linux in WSL.
 
 Python/parameter source defines the design and the native `.FCStd` remains GUI
 editable. Manual GUI edits must be preserved and reconciled into source before
