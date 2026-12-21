@@ -1,7 +1,6 @@
 # CAD Designs
 
-This repository contains editable OpenSCAD designs and supports future FreeCAD
-projects. Existing designs retain their current geometry and CAD system.
+This repository contains editable OpenSCAD and FreeCAD designs.
 
 ## Choosing a CAD Workflow
 
@@ -14,37 +13,31 @@ Agent instructions live in [AGENTS.md](AGENTS.md), which requires the applicable
 [OpenSCAD](docs/agents/openscad-validation.md) validation procedure. This README
 provides user commands, dimensions, printing guidance and evidence limitations.
 
-## Future FreeCAD Projects
+## FreeCAD Projects
 
-Future designs use independent `designs/<project_name>/` directories. Their
-[layout and editable modeling conventions](AGENTS.md#freecad-project-rules)
-include Python source, a native `.FCStd` document, project documentation and
-project-local build/validation scripts. No FreeCAD runner, template or model is
-provided yet; commands must be supplied and verified by each future project.
+FreeCAD designs use independent `designs/<project_name>/` directories and the
+[layout and editable modeling conventions](AGENTS.md#freecad-project-rules).
+The [modular shoe rack](designs/modular_shoe_rack/README.md) holds one pair
+per level. Print the same two side frames and two rails for each additional
+level. The project guide covers shoe measurements, assembly, print poses and
+the verified FreeCAD 26.3 commands for Linux in WSL.
 
-Python/parameter source defines the design; the native document remains GUI
+Python/parameter source defines the design and the native `.FCStd` remains GUI
 editable. Manual GUI edits must be preserved and reconciled into source before
-regeneration if you choose to keep them. An agent will ask before proceeding
-when independent edits exist or source equivalence is uncertain.
+regeneration if you choose to keep them. If edits exist or source equivalence
+is uncertain, an agent will ask whether to keep them before proceeding.
 
-### Prerequisites, commands and validation
-
-Each future project's README will provide:
-
-- Linux FreeCAD runtime prerequisites for WSL, supported versions and any verified
-  Windows GUI compatibility.
-- Complete build and validation commands, working directory, arguments, mutation
-  behavior, time limits, failure exit behavior, output paths and report locations.
-- Parameters, supported ranges, expected components, validation tolerances and
-  the representative parameter-change case with its expected geometric effect.
-- Print orientations, dimensions and separate CAD, slicer and physical evidence.
-
-The scripts are future project conventions, not currently runnable repository
-commands. STL and STEP supplement the editable native document. Generated models
-and exports stay outside source control unless an approved project plan adds them.
-See the [FreeCAD validation procedure](docs/agents/freecad-validation.md) for
-how build results are assessed and preserved. Installation requires permission;
-this documentation does not establish runtime or GUI verification.
+Each project README documents actual Linux FreeCAD runtime prerequisites and
+version, exact commands and working directory, arguments, budgets, failure and
+mutation behavior, output and report paths, parameters and supported ranges,
+acceptance tolerances, a representative parameter variation, print poses and
+the limits of CAD, GUI, slicer and physical evidence. The scripts and runtime
+must be verified for that project. Windows GUI compatibility is not implied.
+Installation or system-wide configuration requires permission. STL and STEP
+supplement the editable native document. Generated models, exports, staging and
+logs stay outside source control unless the approved project plan permits them.
+See the shared [FreeCAD validation procedure](docs/agents/freecad-validation.md)
+for build assessment and preservation rules.
 
 ## P2S Manufacturing Limits for Both CAD Systems
 

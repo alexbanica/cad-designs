@@ -1,0 +1,13 @@
+/models/
+/exports/
+/staging/
+/logs/
+/reports/
+__pycache__/
+*.py[cod]
+*.FCStd*
+*.FCBak
+*.stl
+*.step
+*.stp
+*.3mf
