@@ -11,3 +11,6 @@ __pycache__/
 *.step
 *.stp
 *.3mf
+/artifacts/stabilizers/models/
+/artifacts/stabilizers/exports/
+/artifacts/stabilizers/reports/
