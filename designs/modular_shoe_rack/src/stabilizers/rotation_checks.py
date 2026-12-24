@@ -5,7 +5,7 @@ from math import asin, atan2, cos, degrees, pi, radians, sin
 import FreeCAD as App
 import Part
 
-from fit_checks import (
+from stabilizers.fit_checks import (
     FRAMES,
     INTERFERENCE_MM3,
     KERNEL_TOL_MM,

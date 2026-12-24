@@ -6,7 +6,7 @@ from math import cos, radians, sin
 
 import FreeCAD as App
 
-from parameters import BRACE_GRIP_HEIGHT, BRACE_TIE_GRIP_LIP
+from stabilizers.parameters import BRACE_GRIP_HEIGHT, BRACE_TIE_GRIP_LIP
 import Part
 
 
@@ -313,7 +313,7 @@ def _principal_roll_bounds(rack, kit, bearings, jaws, cases, bare_sweeps):
 
 def inspect_brace_rotations(rack, base, brace, kit):
     """Return matched roll probes and distinguish fixed from free brace travel."""
-    from rotation_checks import _first_contact
+    from stabilizers.rotation_checks import _first_contact
 
     rails = {name: base[name] for name in RAILS}
     pivots = {}

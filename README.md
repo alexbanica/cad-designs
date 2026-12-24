@@ -24,7 +24,7 @@ honeycomb floor. The default assembly is 236 × 210 × 176 mm and its panel is
 project guide covers shoe measurements, assembly, print poses and the verified
 FreeCAD 26.3 commands for Linux in WSL.
 
-The optional [stabilizer kit](designs/modular_shoe_rack_stabilizers/README.md)
+The optional [stabilizer kit](designs/modular_shoe_rack/README.md#optional-stabilizer-kit)
 adds rail locks, a rear brace and stack clips. The kit remains in draft
 pending complete modeled fit validation.
 

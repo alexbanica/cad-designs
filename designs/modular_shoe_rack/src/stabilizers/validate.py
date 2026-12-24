@@ -8,7 +8,7 @@ import Mesh
 import MeshPart
 import Part
 
-from parameters import BODY_GROUPS, WIDTH_MAX, WIDTH_MIN, WIDTH_REFERENCE
+from stabilizers.parameters import BODY_GROUPS, WIDTH_MAX, WIDTH_MIN, WIDTH_REFERENCE
 
 BODIES = tuple(name for group in BODY_GROUPS.values() for name in group)
 FEATURES = {"PartDesign::Pad", "PartDesign::Pocket", "PartDesign::Fillet", "PartDesign::Chamfer"}
@@ -450,8 +450,8 @@ def inspect_candidate(assembly, kit, path, *, exports=False, check_fit=False):
             result["exports"] = inspect_exports(doc, posed, path / "exports")
             result["manufacturing"] = inspect_manufacturing(doc, posed, shapes)
         if check_fit:
-            from fit_checks import inspect_fit
-            from stack_checks import inspect_nominal_stack
+            from stabilizers.fit_checks import inspect_fit
+            from stabilizers.stack_checks import inspect_nominal_stack
 
             for name, check in (("fit", inspect_fit), ("stack", inspect_nominal_stack)):
                 evidence = check(kit.width, shapes)

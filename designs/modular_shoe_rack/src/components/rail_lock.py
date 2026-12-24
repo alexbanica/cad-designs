@@ -2,10 +2,10 @@
 
 import FreeCAD as App
 
-from profiles import add_profile
+from stabilizers.profiles import add_profile
 
 
-from parameters import (
+from stabilizers.parameters import (
     LOCK_BACKPLATE_BOTTOM as BACKPLATE_BOTTOM,
     LOCK_SPRING_ROOT_BOTTOM as SPRING_ROOT_BOTTOM,
     LOCK_SPRING_BOTTOM as SPRING_BOTTOM,

@@ -5,7 +5,7 @@ from math import cos, hypot, sin
 
 import FreeCAD as App
 
-from reference import rack_document
+from stabilizers.reference import rack_document
 
 INTERFERENCE = 0.001
 

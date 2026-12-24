@@ -284,3 +284,41 @@ Presented file SHA-256
 `a9a1809ef80c3f41de6d007eb30c0de80dc2a922a0d8a30f4c91fee07c066611`.
 The [paired PLAN](PLAN-modular-shoe-rack-grid-floor.md) requires separate
 approval of `PLAN-modular-shoe-rack-grid-floor-A1`.
+
+
+## Amendment 2 — 2026-12-24 — Integrate the stabilizers into the modular shoe rack project
+
+- Amendment ID: SPEC-modular-shoe-rack-grid-floor-A2
+- Previous version: SPEC-modular-shoe-rack-grid-floor-A1, effective file SHA-256 `fb5cf7177d810aeb78852f381951c6af342f7fa473a3405601e42b8b00b99a7c`.
+- Approval: Approved on 2026-12-24
+- Request and purpose: The owner clarified that the three stabilizers belong to the modular shoe rack as project components. Organize their source, commands, guides and generated results within the existing FreeCAD project.
+
+### Changes against the previous version
+
+| Section / requirement | Before | After | Reason |
+| --- | --- | --- | --- |
+| A1 acceptance 1 and 5, project ownership | A standalone sibling project owns the stabilizers and its guide | `designs/modular_shoe_rack/` owns the rail locks, rear brace and stack clips as component source. Its guide documents both the standard rack and the optional accessories. Remove the sibling project from the delivery tree. | The stabilizers are parts of the modular shoe rack project. |
+| A1 acceptance 1, generation and publication | A separate project runs accessory generation and guards its own outputs | The modular shoe rack project exposes an explicit accessory build and validation option. Keep the existing default base commands and base publication paths compatible. Within the same project, give accessory results distinguishable paths and provenance so either configuration can be staged, checked and published without replacing or invalidating the other. | The optional accessories must coexist with the owner's base model and exact five-STL set. |
+
+### Preserved behavior and impact
+
+Use the existing base geometry and printed interfaces at the approved widths.
+Preserve the editable base document, the five base STLs, the base STEP and their
+validated provenance. The optional accessory document remains an editable record
+for the nine accessory bodies and its separate publication protects the existing
+validated base document. Export the nine accessory STLs and accessory STEP from
+that configuration. Use the same FreeCAD project and centrally documented
+commands for both configurations.
+
+Retain the A1 geometry, fit, manufacturing, physical-trial and independent
+assurance requirements. Verify that both configurations can coexist, that each
+preservation check recognizes its own expected inventory, and that operations on
+either configuration leave the other configuration's verified artifacts intact.
+Keep generated files out of Git. The existing draft pull request contains staged
+CAD evidence. The coupled rail-and-lock and stack-clip motion proofs remain open
+acceptance criteria for the integrated project.
+
+### Approval record
+
+The owner replied “approve” on 2026-12-24 to the complete effective specification
+through A2. Presented SHA-256 `df939195098f96f9b7a5e7d36fa33f1e0b9f20b7a867adbe61cd4eb3703afe34`.

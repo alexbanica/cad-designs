@@ -5,8 +5,8 @@ from dataclasses import dataclass
 import FreeCAD as App
 import Part
 
-from fit_checks import _bounds, _intersection, _travel, _vector
-from parameters import (
+from stabilizers.fit_checks import _bounds, _intersection, _travel, _vector
+from stabilizers.parameters import (
     BRACE_GRIP_HEIGHT, BRACE_LATCH_AXIAL_CLEARANCE, BRACE_LATCH_OVERLAP, BRACE_SIDE_CLEARANCE,
     BRACE_SPRING_ROOT_OVERLAP, BRACE_TIE_GRIP_END, BRACE_TIE_GRIP_LIP, BRACE_TIE_GRIP_START,
     CLIP_GUIDE_GAP_MM, CLIP_HOOK_RETURN_MM,

@@ -2,10 +2,10 @@
 
 import FreeCAD as App
 
-from profiles import add_profile
+from stabilizers.profiles import add_profile
 
 
-from parameters import (
+from stabilizers.parameters import (
     CLIP_GUIDE_GAP_MM as GUIDE_GAP_MM,
     CLIP_HOOK_GAP_MM as HOOK_GAP_MM,
     CLIP_HOOK_THICKNESS_MM as HOOK_THICKNESS_MM,

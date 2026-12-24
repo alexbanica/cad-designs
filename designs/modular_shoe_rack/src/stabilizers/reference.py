@@ -1,4 +1,4 @@
-"""Load the authoritative neighboring rack in a transient FreeCAD document."""
+"""Load the authoritative rack in a transient FreeCAD document."""
 
 from contextlib import contextmanager
 import importlib.util
@@ -8,7 +8,7 @@ import sys
 
 import FreeCAD as App
 
-RACK_SOURCE = Path(__file__).resolve().parents[2] / "modular_shoe_rack" / "src"
+RACK_SOURCE = Path(__file__).resolve().parents[1]
 RACK_MODULES = ("parameters", "validate", "floor_checks", "components", "components.floor",
                 "components.frame", "components.rail")
 

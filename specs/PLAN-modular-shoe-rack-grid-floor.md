@@ -738,3 +738,137 @@ the separate FreeCAD kit, full assurance and delivery by pull request
 from `feat/modular-shoe-rack-stabilizers` into `main` for the owner to merge.
 Presented file SHA-256
 `176884c98519956b1b2136d17e106f5c104739c29ddb026eb6dd0d49f0696b7c`.
+
+
+## Amendment 2 — 2026-12-24 — Integrate the stabilizers into the modular shoe rack project
+
+- Amendment ID: PLAN-modular-shoe-rack-grid-floor-A2
+- Previous version: PLAN-modular-shoe-rack-grid-floor-A1, effective file SHA-256 `30b1c29c6da7f817aecbc5040acfb22819f8985a5b91ba5bcea6a895580c8be3`.
+- Approval: Approved on 2026-12-24
+- Request and purpose: Implement approved [SPEC A2](SPEC-modular-shoe-rack-grid-floor.md#amendment-2--2026-12-24--integrate-the-stabilizers-into-the-modular-shoe-rack-project), SHA-256 `243a17017fc549f600b396111e34c58eb96e815b2f224f9cf06eb349766e3792`, on the existing PR #2. GitHub reported it open and ready for review at checkpoint `6294a43` during A2 planning.
+
+### Changes against the previous version
+
+| Section | Before | After | Reason |
+| --- | --- | --- | --- |
+| K0–K3 and K5 | Sibling accessory project | Accessory component builders under rack `src/components/`, with namespaced support code under rack `src/stabilizers/` and one project guide. Remove the sibling project from the tracked tree. | One modular shoe rack project owns both configurations. |
+| K3–K4 and K6 | Independent commands and output roots | Shared rack scripts select the optional configuration explicitly. Its installed output set is scoped to `artifacts/stabilizers/` inside the rack project. | Preserve base paths, existing provenance and the five-base-STL contract. |
+| K0 and K6 | Create a feature branch and PR | Resume PR #2 on its existing branch, transfer the effective pair and publish by non-force update. | Preserve prior draft work and review history. |
+
+### Preserved behavior and impact
+
+Retain A1 component geometry, names, native editability, width ranges, fit and
+manufacturing limits, and physical trial. Keep separate native documents so
+optional kit generation never regenerates the owner's existing editable rack.
+No-argument rack scripts keep their established command and output contracts.
+The accessory selection is `./scripts/build.sh --stabilizers` or
+`./scripts/validate.sh --stabilizers`. Keep rack `staging/`, `logs/`
+and a shared project lock. Accessory output directories within
+`artifacts/stabilizers/` are `models/`, `exports/` and `reports/`,
+using existing accessory filenames. Preserve original build provenance and
+record new output identities separately. Track source and guides only.
+
+#### I0 — Continue the verified draft
+
+Parent refreshes `origin/feat/modular-shoe-rack-stabilizers` explicitly,
+confirms open PR #2 into `main`, and verifies that the remote branch
+equals or descends from checkpoint `6294a43730c1722cebee5a376b5664a4fac01355`
+without conflicting changes. Verify local branch equality, clean tracked state,
+attachment and exact retained worktree
+`/tmp/agent-worktrees/cad-designs/modular-shoe-rack-stabilizers` before
+reattaching by the published-checkpoint recovery procedure. Preserve ignored
+evidence. Capture and transfer both approved artifacts byte-for-byte, with
+invoking identity, HEAD and index checks. Apply the preservation gate to both
+installed configurations and record hashes or verified absence before source
+changes. Missing provenance or independent edits require the owner's
+keep/discard decision.
+
+#### I1 — Integration and publication isolation
+
+The parent owns the rack scripts, runners and artifact dispatch contract. Route
+the explicit flag to the accessory runner, preserving base options and exit
+semantics. Both modes lock the same project before inventory and publication
+checks. Each recognizes the two exact published native document paths and the
+private staging root, rejects unexpected documents, and independently verifies
+every applicable installed set against its own report, including absent versus
+partial sets. Do not blanket-exclude the accessory output tree from discovery.
+Keep separate publication transactions and compare the other configuration's
+identity and inventory before and after each run. Preserve exclusive rename,
+report-last installation, backup and rollback. Include both configurations'
+contributing source identities in their applicable reports without making an
+accessory-only code change invalidate the base's recorded build provenance.
+
+Assign one developer the three component moves and kit support modules and
+another the project runners, flags and ignore rules after freezing the import
+and output interfaces. Limit assignments to five minutes with correlated
+handoffs. The parent integrates them, serializes CAD and publication and checks
+all moved imports. Use explicit package imports for accessory modules, and
+load the existing rack builders without allowing command-entry or import-name
+collisions. Preserve geometry and output IDs. Remove obsolete tracked sibling
+paths only. Preserve historical ignored staged files and identify their origin.
+
+#### I2 — Revalidate and assure
+
+Use the repository FreeCAD procedure and K4 budgets, checked against the
+same pinned runtime. Run `bash -n` on both scripts, base build and validation
+without flags in the isolated checkout, then accessory build and validation
+with the flag. Capture each run's source/output hashes and scope. Check both
+run orders and coexistence with a validated base set; exercise absence,
+partial inventories and unexpected native document detection in controlled
+isolated copies. After a validated accessory set exists, check the base with
+both sets installed and perform the isolated replacement and rollback
+exercises for the accessory set. Verify before/after hashes of the opposite
+configuration, and never fabricate a passing accessory report. Where an
+acceptance dependency blocks an exercise, record the missing evidence and
+retain DRAFT. Re-run affected native save/reopen, width, exports, fit, stack,
+release and manufacturing checks with the moved source. Resolve applicable
+K4 coupled-motion gaps before final acceptance. Unit tests and test-first
+remain excluded.
+
+Full independent code review and QA cover the integrated change, followed by
+the documentation writer. Apply the accepted correction batch and affected
+checks. This is one shoe-storage domain. There is no API/event change, added
+contract review or requested security review. Update the rack guide and
+project index for integrated paths, commands, evidence limits and A1 trial.
+Inspect changed paths and relative links, and run both Git whitespace checks
+when staged.
+
+#### I3 — Deliver on existing PR #2
+
+Commit only accepted tracked changes and the effective pair on
+`feat/modular-shoe-rack-stabilizers`. Verify blob identity and perform the
+guarded two-path origin cleanup before pushing, using the current capture
+rather than the prior A1 cleanup record. If the candidate remains incomplete, return the existing PR to Draft before pushing the update. Approval of A2 authorizes that state change on PR #2. Non-force push the same branch and
+verify the PR base, head, remote SHA, upstream equality and draft state as
+applicable. For DRAFT recovery keep the linked checkout detached at the
+published commit with staged evidence, consistent with the earlier checkpoint.
+Keep merging with the owner. Successful final acceptance requires all
+modeled checks, both-configuration coexistence and recovery evidence,
+completed assurance and guides, and verified delivery. Physical observations
+remain separately identified.
+
+#### Requirement-to-delivery trace
+
+| Requirement | Unit and owner | Evidence |
+| --- | --- | --- |
+| A2 project scope and guide | I1 and I2, developer and writer | Component source in rack project, sibling tracked tree removed, guide produces usable commands |
+| A2 separate output identities and default compatibility | I0–I2, parent and runner developer | Preserved model hashes, exact inventories and coexistence, opposite-set identity, rollback |
+| A1 acceptance 1–5 | I1–I2, parent and assurance roles | Original fit, native, export, manufacturing and trial criteria and recorded evidence at the integrated paths |
+| Existing PR and owner-merge boundary | I0 and I3, parent | Effective pair, verified non-force update, cleanup and precise DRAFT/final state |
+
+### Planning assurance
+
+Independent readiness review A2-READINESS covered scope, preservation,
+validation, sequencing and checkpoint recovery. It found that requiring an
+already-Draft PR would block the verified open PR #2. The parent corrected
+I0 and I3 to preserve the existing PR and explicitly authorize returning it
+to Draft for incomplete delivery. The reviewer verified that disposition
+against revision SHA-256
+`2ac858e2b5a91ffa04967d3bf2d4509522e9eea95273fac5aac35b9b95234449`
+and reported no further issues within the revision review.
+
+### Approval record
+
+The owner replied “approve” on 2026-12-24 to the complete effective PLAN
+through A2, including the existing PR delivery and Draft recovery boundary.
+Presented SHA-256 `1d2d14b54fd5a6e8d574fc0d3b11461e33abe64ef9d315165fd42020ab6f8251`.

@@ -2,9 +2,9 @@
 
 import FreeCAD as App
 
-from profiles import add_profile
+from stabilizers.profiles import add_profile
 
-from parameters import (
+from stabilizers.parameters import (
     BRACE_GRIP_HEIGHT as GRIP_HEIGHT,
     BRACE_SIDE_CLEARANCE as SIDE_CLEARANCE,
     BRACE_REAR_CLEARANCE as REAR_CLEARANCE,

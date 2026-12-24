@@ -4,7 +4,7 @@ from math import degrees, radians
 
 import FreeCAD as App
 
-from fit_checks import (
+from stabilizers.fit_checks import (
     FRAMES,
     KERNEL_TOL_MM,
     LENGTH_TOL_MM,
@@ -13,13 +13,13 @@ from fit_checks import (
     _travel,
     _vector,
 )
-from parameters import (
+from stabilizers.parameters import (
     LOCK_CATCH_AXIAL_CLEARANCE,
     LOCK_CATCH_HEIGHT,
     LOCK_CATCH_SIDE_CLEARANCE,
     LOCK_SPRING_BOTTOM,
 )
-from rotation_checks import _first_contact, _rotated
+from stabilizers.rotation_checks import _first_contact, _rotated
 
 
 # Witness poses lie within the nominal catch and roof gaps. They are verified

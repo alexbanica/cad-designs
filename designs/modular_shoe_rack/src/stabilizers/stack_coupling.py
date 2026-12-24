@@ -5,7 +5,7 @@ from math import atan, degrees, dist, hypot
 import FreeCAD as App
 import Part
 
-from parameters import (
+from stabilizers.parameters import (
     CLIP_GUIDE_GAP_MM,
     CLIP_GUIDE_HEIGHT_MM,
     CLIP_GUIDE_REACH_MM,

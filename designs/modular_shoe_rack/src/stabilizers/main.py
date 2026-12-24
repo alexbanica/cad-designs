@@ -10,11 +10,11 @@ import FreeCAD as App
 import PartDesign
 import Sketcher
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from components import rail_lock, rear_stabilizer, stack_clip
-from parameters import BODY_GROUPS, KitDimensions, WIDTH_MAX, WIDTH_MIN
-from reference import rack_builders
+from stabilizers.parameters import BODY_GROUPS, KitDimensions, WIDTH_MAX, WIDTH_MIN
+from stabilizers.reference import rack_builders
 
 
 def assembly(kit):
@@ -46,7 +46,7 @@ def assembly(kit):
 
 
 def execute():
-    from validate import inspect_run
+    from stabilizers.validate import inspect_run
 
     stage = Path(os.environ["STABILIZER_STAGE"])
     result = inspect_run(assembly, KitDimensions(), stage, os.environ["STABILIZER_MODE"])

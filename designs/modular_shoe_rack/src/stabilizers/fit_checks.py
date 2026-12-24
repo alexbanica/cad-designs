@@ -3,7 +3,7 @@
 import FreeCAD as App
 import Part
 
-from reference import rack_document
+from stabilizers.reference import rack_document
 
 LENGTH_TOL_MM = 0.01
 INTERFERENCE_MM3 = 0.001
@@ -253,12 +253,12 @@ def _panel_lift(rack, panel, obstacles):
 
 def inspect_fit(kit_width, shapes):
     """Report separate contact, coupled-motion and release evidence."""
-    from brace_checks import inspect_brace_rotations
-    from flex_checks import check_brace_flex, check_clip_flex, check_rail_flex
-    from parameters import KitDimensions
-    from rail_coupling import inspect_rail_coupling
-    from rotation_checks import inspect_rotations
-    from stack_coupling import inspect_stack_coupling
+    from stabilizers.brace_checks import inspect_brace_rotations
+    from stabilizers.flex_checks import check_brace_flex, check_clip_flex, check_rail_flex
+    from stabilizers.parameters import KitDimensions
+    from stabilizers.rail_coupling import inspect_rail_coupling
+    from stabilizers.rotation_checks import inspect_rotations
+    from stabilizers.stack_coupling import inspect_stack_coupling
 
     kit = KitDimensions(width=kit_width)
     with rack_document(kit_width) as (rack, document):
