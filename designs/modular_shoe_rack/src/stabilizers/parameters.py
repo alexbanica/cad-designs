@@ -17,7 +17,8 @@ BODY_GROUPS = {
 @dataclass(frozen=True)
 class KitDimensions:
     width: float = WIDTH_DEFAULT
-    lock_tongue_height: float = 5.3
+    lock_tongue_height: float = 4.9
+    lock_outer_top_offset: float = 5.3
     lock_head_gap: float = 0.10
     lock_opening_gap: float = 0.10
     lock_tongue_inset: float = 0.20

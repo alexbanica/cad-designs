@@ -111,7 +111,7 @@ Each modeled pose starts with one connected bed island. The staged result record
 
 At nominal placement the brace projects 14 mm behind the base and 24 mm above the top key tips. The nominal five-level height is 880 mm. Leave additional rear and side room for hand access and withdrawal.
 
-The owner supplied the movement observations and use target. The interface dimensions come from the existing rack geometry. Accessory dimensions and fit allowances are CAD choices, recorded in [the parameter source](src/stabilizers/parameters.py). The starting lock has a 5.3 mm tongue and nominal 0.10 mm head and roof gaps. The brace uses 50 mm separation between the post bearing centers and opposed 0.12 mm nominal tie-jaw gaps. The clip has nominal guide and jaw gaps of 0.08 and 0.12 mm. These clearances are sensitive to print accuracy.
+The owner supplied the movement observations and use target. The interface dimensions come from the existing rack geometry. Accessory dimensions and fit allowances are CAD choices, recorded in [the parameter source](src/stabilizers/parameters.py). The owner measured a 20.42 mm wide by 5.18 mm high opening and a 5.22 mm thick printed tongue. The revised tongue is 4.9 mm thick and 20.3 mm wide in CAD, with the original 7.9 mm insertion length and nominal 0.10 mm head gap. The nominal CAD roof gap is 0.50 mm. The updated rail locks still need a physical fit and release check. The brace uses 50 mm separation between the post bearing centers and opposed 0.12 mm nominal tie-jaw gaps. The clip has nominal guide and jaw gaps of 0.08 and 0.12 mm. These clearances are sensitive to print accuracy.
 
 ### Stabilizer commands and files
 

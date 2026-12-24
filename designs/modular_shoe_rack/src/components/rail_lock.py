@@ -30,6 +30,7 @@ def build(body, rack, kit, corner):
     half_tongue = half_opening - kit.lock_opening_gap
     tongue_bottom = rack.rail_top + kit.lock_head_gap
     tongue_top = tongue_bottom + kit.lock_tongue_height
+    outer_top = tongue_bottom + kit.lock_outer_top_offset
     stop_bottom = SPRING_ROOT_BOTTOM
     plate_inside = -kit.lock_head_gap
     plate_exterior = -kit.exterior_projection
@@ -51,7 +52,7 @@ def build(body, rack, kit, corner):
         (half_tongue, stop_bottom), (arm_near, stop_bottom),
         (arm_near, tab_top), (arm_near - RELEASE_TAB_WIDTH, tab_top),
         (arm_near - RELEASE_TAB_WIDTH, SPRING_BOTTOM), (arm_far, SPRING_BOTTOM),
-        (arm_far, tongue_top), (-half_tongue, tongue_top),
+        (arm_far, outer_top), (-half_tongue, outer_top),
     ], plate_exterior, plate_inside)
 
     side_pad("LiftStopTongue", [
@@ -64,7 +65,7 @@ def build(body, rack, kit, corner):
     stop_near = half_opening + DEPTH_STOP_SIDE_CLEARANCE
     side_pad("InsertionDepthStop", [
         (stop_near, stop_bottom), (arm_near, stop_bottom),
-        (arm_near, tongue_top), (stop_near, tongue_top),
+        (arm_near, outer_top), (stop_near, outer_top),
     ], plate_inside, 0.0)
 
     # The catch enters the opening below the grid ribs. The return reaches
