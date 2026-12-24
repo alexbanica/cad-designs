@@ -156,3 +156,131 @@ validation commands, preservation behavior, material comparison and limits.
 Explain how to check one complete level with real shoes and slippers before printing
 more. Repeating the same five parts adds a level. Preserve other designs,
 the shared workflow and the original approved artifacts.
+
+## Amendment 1 — 2026-12-24 — Removable stabilization kit for the printed rack
+
+- Amendment ID: SPEC-modular-shoe-rack-grid-floor-A1
+- Previous version: Approved original body, SHA-256 `c6ab841635224ebb6b3244837ec99ae613b83abde322e263f8184ca1ba3315f2`.
+- Approval: Approved on 2026-12-24
+- Request and purpose: The owner reported all four movements on the compact
+  rack and requested the proposed three add-ons through `$iterate`. Reduce
+  top sway (A), side spreading (B), relative motion between levels (C) and
+  rail-joint wobble (D) while reusing every existing printed part.
+
+### Changes against the previous version
+
+| Section / requirement | Before | After | Reason |
+| --- | --- | --- | --- |
+| Purpose and authority, Floor and assembly 1 | Five parts per level, clips and loose connectors excluded | Keep the five-part level usable alone. Permit only the following optional, independently removable PLA accessories. | Retrofit an assembled rack without drilling, cutting, gluing, screws, tools or replacement parts. |
+| Rail joints (D) | Gravity seats four keyed ends | Fit one retained locking insert over each seated head, four per level. | Restrict lift and reduce rocking at its source. |
+| Side frames (A, B) | Two low rails connect the sides | Add one single-piece rear crossbar with two integral grips and reinforced corners per level. | Tie the upper posts together and resist sideways distortion. |
+| Stacking (C) | Keys locate each level on four shoulders | Fit four external clips across each joint between levels, one at each corner. | Reduce relative sliding and resist corner lift. |
+| Outside envelope and access | Dimensions describe the bare level | Report the fitted envelope separately, allowing local projections at the sides, behind the rack and above the top level. Keep both assembled footprint dimensions strictly below 256 mm. | Leave room for grips, hand release and the overhanging footwear. |
+| Acceptance and documentation | Base assembly, exports and checks | Deliver the kit separately with fit, interaction and print checks, quantity guide and staged physical trial. | Enable a small first print and preserve the validated rack. |
+
+### Preserved behavior and impact
+
+The existing compact FreeCAD rack at `2d41e5037e39b1dd200d1763fba6ac6ab8849d9f`
+is the mating reference. Keep its geometry, native sizing, five-body document,
+source-generated outputs, publication checks and original assembly sequence
+usable independently. Keep the four-part predecessor outside the compatibility
+scope. The owner supplied observations of movement, with no measured displacement,
+printed clearances or load data. Dimensions below are nominal CAD values in mm.
+Document every new chosen dimension and fit allowance separately from measurements.
+No electronics or PCB dimensions apply.
+
+**D — Rail locking inserts.** Install from outside after the heads have fully
+seated. The entry roof at Z37.5 and head top at Z32 leave 5.5 of vertical
+space for the insert. Actual joint movement is unmeasured. Provide a positive
+lift stop, retention against working loose and an accessible finger release.
+Take up play at the head or neck as well as limiting lift. Demonstrate reduced
+rocking or lateral travel relative to the bare joint, report residual travel
+on each axis and keep lift below the 5 locking drop. Preserve full seating,
+the 118 mm² seat per end, head capture and the 4.5 roof stock. Keep the insert
+clear of the panel and its bearing surfaces. Removing it must restore the
+original 5.25 assembly lift and withdrawal path.
+
+**A and B — Rear stabilizer.** Grip both 8 × 6 rear posts from the side or
+rear, using vertically separated bearing regions at each end. Reinforce both
+corners with integral triangular braces. Restrain both inward and outward
+movement and transfer a turning moment at each corner. A tie with freely
+pivoting ends would still allow sway. Preserve front access and the original
+shoe and slipper paths. The shoe projects to Y255 and Z170. Route the
+cross-width span behind the rear edge including panel travel, at or above
+Z182 and below the next sole plane at Z205, relative to the level it braces.
+Keep descending grips and braces outside the footwear sweeps. Check the
+upper rear rail, floor, frame and clips together. Report added height above
+the top key tips and added depth, including hand-access requirements.
+
+**C — Stacking clips.** Bridge the outside of each lower frame and the
+corresponding upper foot after stacking. Engage both levels and oppose lift
+before the 6-high keys can disengage. Reduce horizontal play at the joint.
+Retain the 170 pitch, 0.5 key-tip gap and full 292.625 mm² bearing at each
+shoulder. Keep all bearing faces, sockets and locating keys clear. The
+shoulders carry vertical loads. Each clip must be accessible with the rail
+inserts and rear stabilizer installed. Release all four clips on the unloaded
+interface before lifting the upper level by its frames.
+
+**Fit and use.** Match the selected W across the stack, including the brace.
+Keep the full 100–110 range and 105 default. For N levels supply 4N inserts,
+N rear stabilizers and 4(N − 1) clips. A single level needs zero stacking
+clips. Support each accessory type independently and the complete kit
+together. Fit and remove by hand with the rack unloaded. Allow temporary
+unstacking for access. Preserve the gravity-seated one-piece panel, its
+±0.5 X and ±0.35 Y travel and vertical removal after unstacking. Provide
+clear gripping surfaces. Avoid prying, forced spreading of the printed
+frames, unsupported press fits and reliance on permanent PLA deformation.
+
+**Acceptance and regression checks**
+
+1. Provide a separate editable FreeCAD accessory assembly and matching local
+   STEP, independently printable STLs for every distinct part and handed
+   variant, and validation record. Isolate these from the original runner's
+   exact five-STL inventory and native document scan. Use the existing
+   project geometry for fit checks. Verify base identities before and after.
+   Apply the existing preservation, fully constrained native feature,
+   persistence, repeatability, export, tolerance and rollback requirements
+   to the kit. Keep all generated data local.
+2. At W100, W105 and W110 and any other configured W, inspect actual mating
+   surfaces. Compare bare and fitted free travel to first contact for rail
+   lift, lateral movement and rotation, post spread and racking, and interface
+   translation and corner lift. Show the opposed contacts, lever arms and
+   retained engagement that constrain A–D. Distinguish rigid-body travel from
+   elastic deflection. Document any intended clip flex, required opening,
+   lead-in, return, retention and release. A rigid clash or an assumed
+   friction force cannot demonstrate a working fit.
+3. Check installation and reverse release, including access to the four
+   corners and simultaneous rear grips, upper inserts and stack clips.
+   Verify all applicable accessory combinations through five temporary
+   levels, the base footwear and panel sweeps, flat feet, full shoulder
+   contacts, clearances and footprint at limits of play. Repeat the original
+   static support checks with accessory masses included. Keep additional
+   levels out of the exports.
+4. Report material volume by accessory and quantity, actual oriented print
+   bounds and first-layer islands through joins under the original P2S and
+   AMS 2 Pro rules. Use one part per plate with a stable face down. Check
+   available slicer exclusions, clearances, brim and supports. Preserve the
+   one-piece brace and original scale. Keep GUI, slicer, adhesion and physical
+   performance evidence separate from modeled fit.
+5. Update the root and project guides with compatibility, fitted dimensions,
+   part counts, commands, outputs, print poses and installation and removal
+   order. Start the physical trial with one insert, then four on one level,
+   then the rear brace. Check one clip before printing the remaining three
+   for a two-level trial. Compare the same unloaded rack on a flat surface
+   before and after each step under repeatable gentle inputs. Record rail-end
+   lift and play, front and rear top travel and spread, and sliding and lift
+   at each stacked corner. Check repeated hand removal, seating, shoe access,
+   wear, creep and cracking. Physical improvement requires a repeatable
+   decrease in each targeted movement without loss of fit or damage.
+   Report unobserved results as pending. Retain the original use limits and
+   exclusion of unit tests. No load or stack-height rating is implied.
+
+### Approval record
+
+On 2026-12-24 the owner replied “approve” to the complete effective SPEC
+through `SPEC-modular-shoe-rack-grid-floor-A1`, covering the removable rail
+inserts, rear stabilizer, stacking clips and their acceptance criteria.
+Presented file SHA-256
+`a9a1809ef80c3f41de6d007eb30c0de80dc2a922a0d8a30f4c91fee07c066611`.
+The [paired PLAN](PLAN-modular-shoe-rack-grid-floor.md) requires separate
+approval of `PLAN-modular-shoe-rack-grid-floor-A1`.

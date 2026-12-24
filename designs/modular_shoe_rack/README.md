@@ -72,3 +72,7 @@ Print and check one complete level with real shoes and slippers before repeating
 ## Evidence limits
 
 The report records modeled CAD checks and generated outputs. GUI usability, Windows interoperability, slicer output, filament grams, first-layer adhesion, physical fit, load safety, deflection, sustained load, wear and tip resistance remain unverified. Keep CAD, slicer and physical evidence separate. Unit tests and conventional test-first phases are not used under repository policy. See the shared [FreeCAD validation procedure](../../docs/agents/freecad-validation.md) and [root repository instructions](../../AGENTS.md).
+
+## Optional stabilizer kit
+
+See the [modular shoe rack stabilizer kit](../modular_shoe_rack_stabilizers/README.md) for optional rail locks, a rear brace and stack clips. The kit is still Draft pending complete validation.

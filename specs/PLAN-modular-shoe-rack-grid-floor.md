@@ -376,3 +376,365 @@ revision before this record had SHA-256
 `81ea8764c9c3255e1df64805e1ad33d922548657f228cf1648bc859d0b60b23c`.
 This was a static review. Native geometry, execution time, rollback behavior,
 slicer fit and physical performance remain unverified for the new design.
+
+## Amendment 1 — 2026-12-24 — Deliver the removable stabilization kit by pull request
+
+- Amendment ID: PLAN-modular-shoe-rack-grid-floor-A1
+- Previous version: Approved original body, SHA-256 `43f85dda8572efb31b262623e6ab8ade75ca203b4fe7110e95cc0ef1d6acf29a`.
+- Approval: Approved on 2026-12-24
+- Request and purpose: The owner requested all three retrofits through
+  `$iterate` and approved [SPEC-modular-shoe-rack-grid-floor-A1](SPEC-modular-shoe-rack-grid-floor.md#amendment-1--2026-12-24--removable-stabilization-kit-for-the-printed-rack)
+  on 2026-12-24. Approved effective SPEC SHA-256
+  `fb5cf7177d810aeb78852f381951c6af342f7fa473a3405601e42b8b00b99a7c`.
+  The owner selected “Use a pull request for this kit and let me merge it
+  on GitHub (override direct delivery for this task)” on 2026-12-24.
+
+### Changes against the previous version
+
+| Section / requirement | Before | After | Reason |
+| --- | --- | --- | --- |
+| Scope, U0 and U6 | Build the compact rack and publish on main | Deliver a separate FreeCAD kit from a detached checkout via `feat/modular-shoe-rack-stabilizers` into a PR targeting `main`. Owner merges. | Preserve printed parts and honor the explicit delivery override. |
+| U1–U3 | Modify frame, rail, panel and the rack publisher | Use the compact rack as a read-only reference. Build four rail locks, a one-piece rear brace and four corner clips for one representative interface. | Address D, A/B and C independently and together. |
+| U4 | Rebuild the rack and upgrade its four-STL inventory | Validate the kit against real rack geometry, measure travel and clearance, publish and exercise recovery only in the kit project. | Protect the five-part model and its exact inventory. |
+| U5, trace and completion | Review and document a five-part level | Apply full assurance to kit and mating checks, document staged trials, verify PR head and keep local exports available. | Distinguish modeled engagement from observed improvement. |
+
+### Preserved behavior and impact
+
+The original U0–U6 describe the delivered rack. Execute K0–K6 below for this
+revision. Retain FreeCAD, the original fit and footwear requirements, printed
+interfaces and safety limits, the [repository rules](../AGENTS.md), the
+[FreeCAD procedure](../docs/agents/freecad-validation.md) and the existing
+[rack guide](../designs/modular_shoe_rack/README.md). Work within this repo.
+Exclude changes to the earlier four-part pair, base geometry, runner, output
+inventory, shared rules and other designs. Use existing runtime and direct
+dependencies only. Installation, printer operation and Windows automation
+are outside scope. Linear dimensions below are in mm.
+
+#### K0 — Entry, preservation and isolated checkout
+
+The implementation parent owns scope, Git, worktrees, shared interfaces,
+integration, execution, findings, acceptance and PR delivery. In a fresh
+implementation session verify both effective A1 approvals, full hashes and
+original bodies. Let R be `designs/modular_shoe_rack/` and K be the new
+sibling `designs/modular_shoe_rack_stabilizers/`. Separate projects keep K's
+native assembly out of R's document scan and exact five-STL inventory.
+
+At planning, `/home/alexbanica/workspace/cad-designs` is on `main`, equal
+to remote `main` at `2d41e5037e39b1dd200d1763fba6ac6ab8849d9f`. That commit
+defines the mating geometry. R's published set matched its validated run
+`validate-20261221T152834Z-gpexwdlr`, including native SHA-256
+`870194aad54940fe028c2fa26f9c4edce8c21a2f805d543afa51d695dad6c087`.
+Record current evidence again. Inspect ignored paths, verify both projects'
+published inventories against their own last validated provenance in each
+checkout, and distinguish recorded staging runs from published documents.
+An empty project is valid. Pause affected work on independent native edits
+or uncertain equivalence for the owner's keep/discard decision. Preserve
+kept edits and reconcile in source with separate candidate validation before
+replacement. Any necessary base change needs separate authority.
+
+Verify `origin` is `alexbanica/cad-designs`. Check local and remote refs and
+attachments. Require the new delivery branch absent. Run
+`git fetch origin +refs/heads/main:refs/remotes/origin/main`, record the
+refreshed SHA and use that tip. Require invoking main at the same tip and
+R source, dependencies and interfaces identical to the mating reference.
+Stop on unverified upstream, divergence, overlap, staged changes, branch
+collision or incompatible drift. Preserve the unrelated
+`.codex/agents/developer.toml` edit. Inspect registration and filesystem for
+`/tmp/agent-worktrees/cad-designs/modular-shoe-rack-stabilizers`.
+Only for this exact stale registration with absent directory, remove its
+registration without force and verify. Use `git worktree add --detach` at
+the recorded SHA, check clean detached HEAD and common Git directory.
+Retain only verified same-run recovery state on resume.
+
+Before transfer capture invoking repository identity, path, branch, HEAD,
+both exact artifact paths, bytes, SHA-256 digests, index entries and HEAD
+presence in the implementation evidence. Both paths are tracked. Copy the
+effective pair byte-for-byte, verify and keep the invoking copies until the
+first verified delivery-branch commit containing both. Follow K6 for cleanup.
+Keep all other implementation work in the linked checkout.
+
+After preservation verify Python 3.11+, Linux WSL x86_64, Linux exclusive
+rename support, executable and SHA-256 of the existing FreeCAD 26.3 AppImage
+from R/`src/runner.py`. Probe its isolated console, native PartDesign,
+Sketcher, Part and mesh interfaces with a 30-second limit and explicit
+completion. Missing runtime capability blocks affected work.
+
+#### K1 — Parent freezes dimensions, interfaces and criteria after K0
+
+Create K/`AGENTS.md` with local additions and links to the repository rules,
+FreeCAD procedure and K's README validation anchor. Define the acceptance
+section of K/`README.md` before modeling. Set K/`.gitignore` to cover local
+outputs, staging, caches and logs. Centralize the width and all accessory
+dimensions, fit offsets, flex limits, release and print poses in
+K/`src/parameters.py`. Derive rack dimensions from R's authoritative
+parameters. Default W105, accept finite W100–110 continuously. Keep the
+installed references to all five base bodies at their original coordinates.
+
+K/`src/reference.py` loads R's existing parameterized assembly in an isolated
+module context for transient inspection. Prevent collisions between the two
+projects' Python module names and suppress R's command entry when loading
+its builders. Use R's actual native bodies in memory at each width, then
+close them without saving. Verify the source identities and named solids,
+seats, stack contacts and panel bounds against the approved reference.
+Freeze part names, shared local coordinates, installation order, mating
+zones, handed transforms, native profile builder and inspection interfaces
+before assigning K2. Use K-specific module names or qualified imports.
+
+One editable kit document represents one lower level's four inserts and
+brace plus the four clips for the interface above it. Use groups
+`RailLocks`, `RearBrace`, `StackClips` and bodies `RailLockFL`, `RailLockFR`,
+`RailLockRL`, `RailLockRR`, `RearStabilizer`, `StackClipFL`, `StackClipFR`,
+`StackClipRL`, `StackClipRR`. F/R in the first position means front/rear,
+L/R in the second means left/right. Include all nine body-named print STLs,
+identify identical copies by rigid transform, and give print quantities
+for one through five levels. Keep reference levels out of the kit exports.
+
+#### K2 — Three disjoint developer units after K1
+
+Run the following assignments concurrently within capacity. The dimensions
+here are reversible CAD starting choices, subject to all SPEC checks. Adjust
+only accessory parameters and profiles to achieve fit. Capture final values,
+reasons, tolerance sensitivity and release motions. Each component uses
+fully constrained local sketches, named dimensions and native pads, pockets
+and appropriate edge treatments. Orient lead-ins for the actual approach.
+
+- **K2-D**, K/`src/components/rail_lock.py`. Start with a shallow tongue
+  entering the 20.5-wide opening from the outside over the seated head.
+  Start at 5.2 height within the 5.5 cavity, with a depth stop inside the
+  8-thick frame. Use a removable external spring catch on the existing end
+  block and a head-facing bearing pad to limit outward axial play and tilt.
+  Provide an exposed release tab. Keep the head seated at Z12, retain the
+  4.5 roof and clear the moving grid. Establish retention by positive capture.
+- **K2-AB**, K/`src/components/rear_stabilizer.py`. Build a single rigid
+  span, two triangular corner webs and rear-entry open grips. Start the
+  transverse beam at Y214–224 and Z184–200. Grip the rear posts at two
+  separated heights near Z75 and Z125. Provide opposed side faces, lead-ins
+  and releasable catches. Keep lower gussets beside the shoe lanes, reserve
+  the upper end of each post for the corner clip, and avoid snapping over
+  keys from above. Drive span, right grip and reinforcement from native W.
+- **K2-C**, K/`src/components/stack_clip.py`. Bridge each shoulder from
+  outside after stacking. Use the exposed underside of the lower top tie
+  at Z164 and the upper block ledge at Z212 for opposed hooks, with guides
+  on both levels. Locate the returns through the existing side openings.
+  Start in the front Y8–18 strip and its rear mirror Y192–202, checking
+  actual wall stock, sockets and access. Use an externally operable flex
+  arm for intentional release. Reserve the upper rail-head and lock zone.
+  Keep the inside limits clear of both shoe paths and all floor positions.
+
+Limit initial outside projections to 3 per side, allowing for accumulated
+registration travel at W110. Check the actual combined envelope. The brace
+must remain one piece. Do not solve interference by shrinking the base,
+changing the approved grip zones into shoe obstructions or relying on
+deformation of the owner's printed parts.
+
+#### K3 — Integration, inspection and publication
+
+Parent integrates K2 in K/`src/main.py` with a bounded native sizing control,
+associative dimensions, meaningful history, groups and visible final tips.
+After K1 assign a developer K3-P for K/`src/runner.py` and
+K/`scripts/{build,validate}.sh` when capacity permits. Use R's proven isolated
+launcher and guarded publication pattern scoped to K. After assembly
+integration, assign K3-N to K/`src/validate.py` for native, variation,
+export and print checks and K3-F to K/`src/fit_checks.py` for motion,
+release and contact checks. Parent owns K/`src/stack_checks.py` for
+combinations, envelopes, load cases and integration. Run disjoint ready
+units together. Serialize shared writes, imports, CAD execution and all
+publication. Require all handoffs before K4.
+
+Use fresh-context bounded assignments with exact paths, verified inputs
+and digests, dependencies, permissions, five-minute maximum and one JSON
+handoff per unit with identity, status, changes, hashes, checks and gaps.
+Split longer work into bounded successors. Children never manage Git,
+worktrees, deployment or publication. Parent checks each handoff and reports
+numbered checkpoints with actual commit and push state and next work.
+
+#### K4 — Parent validation and release criteria
+
+From K, run in order with no arguments. Unit tests and conventional
+test-first phases are excluded.
+
+```sh
+bash -n scripts/build.sh
+bash -n scripts/validate.sh
+./scripts/build.sh
+./scripts/validate.sh
+```
+
+Build stages only. Validation builds fresh candidates. Use 180 and 600
+second total limits respectively, process-group TERM then KILL after 10
+seconds, unique private staging, captured stdout, stderr, status, timeout,
+explicit marker and verified result. Fail on error, timeout, traceback,
+missing evidence or changed inputs. Cache repeated rigid transforms and
+contact calculations only where equivalence is demonstrated.
+
+1. **Native and exports.** Require the nine named editable bodies and
+   groups, one valid positive solid each, zero sketch freedom, valid named
+   constraints, expressions and features. Force recompute after save, close
+   and reopen. Repeat independently and compare structural and geometric
+   records. Run all applicable checks at W100, W105, W110 and any additional
+   configured W. On an unsaved reopened copy drive W to both endpoints and
+   back, comparing native geometry and placements with regenerated cases.
+   Check the 226/236/246 base widths and the corresponding brace span and
+   placements. Reopen nine centered print STLs for identity, bounds, positive
+   volume, manifold closure and self-intersection. Match nine STEP solids
+   uniquely by geometry and assembly position. Apply U4.1 tolerances with
+   no relaxation of the hard limits or intended clearances.
+2. **Travel.** Measure first contact in both directions from the same
+   seated reference, using actual face gaps, projected stop regions and
+   swept solids. Bound all relevant motion up to contact, including
+   rotations and accessory play. Check just before and at the stop and
+   show that further travel would encounter material. Report free travel
+   in mm and angles in degrees, contact locations, separation of bearing
+   regions, overlap, residual gaps and captive paths. Exclude contacts
+   already touching and tangential to the motion from false zero stops.
+   For D measure relative X/Y/Z motion and rocking about seat edges at
+   all ends. Require lift below 5 and reduced lateral travel or rotation,
+   118 mm² seats, capture and original withdrawal with inserts removed.
+   For A/B hold seated rails as reference, move the frame tops together
+   and oppositely about the lower joints, checking front and rear witness
+   points. Require reduced sway and spread travel with moment restraint
+   at both grips. For C measure relative X/Y translation and lift about
+   opposing shoulder edges. Require reduced horizontal play and a positive
+   catch before any key clears. Prove reductions exceed numerical uncertainty
+   using matched bare and fitted cases. Separate rigid free play from
+   elastic response. Record unresolved measurements as failures.
+3. **Assembly.** Check hand insertion of each lock, simultaneous engagement
+   of both brace ends, approach of completed levels and attachment of all
+   four clips. Demonstrate reverse release, including accessible finger
+   paths with neighboring parts installed. Remove clips before unstacking.
+   Preserve panel lift and original rail release after removing the locks.
+   Model each flexing catch in relaxed, lead-in, maximum opening, latched
+   and release states. Bound the connecting sweep, measure deflection,
+   available relief, root section, positive return and retained overlap.
+   Reject rigid penetration, blocked access, friction-only retention or a
+   required permanent set. Leave actual hand force, strain recovery, creep
+   and cycle life to physical observation.
+4. **Combined fit.** Cover 1–5 levels, all applicable subsets of the three
+   families, partial installation stages and mixed adjacent levels. Reuse
+   local checks for identical interfaces with a recorded coverage map and
+   conservative cumulative bounds for mixed stacks. Include both travel
+   directions, corner extremes and stacked offsets. Measure fitted X/Y
+   strictly below 256 on both axes, overall height, top-key projection,
+   rear extension and hand access. Verify span Y beyond the rear panel at
+   full travel, Z ≥ 182 and Z < 205 locally. Check the upper rear corner
+   with all accessories. Repeat U4.3–5 fit and load checks against the
+   actual rack, including panel ±0.5 X and ±0.35 Y, bands, ribs, removable
+   grid, single and paired footwear paths, 147 opening, shoulder area
+   292.625 mm² each, flat feet, 170 pitch and 0.5 tip gaps. Use transformed
+   mass centers for all fitted parts. Bound interface-clip mass on either
+   adjacent level conservatively. Require strictly positive signed margins
+   for every original load case at each support.
+5. **Manufacturing.** Use the widest stable face at Z0 per plate. Start
+   with brace rear face down, clip and lock broad exterior faces down.
+   Apply U4.7 island, growth, contact polygon and P2S checks to each final
+   pose, including joins, hooks, overhangs and release features. Inspect
+   available profile exclusions, supports, brim and slicer evidence. Stop
+   on oversize without scaling or splitting. Report bounding dimensions,
+   CAD volume per piece and quantity totals, distinguishing measured slicer
+   use from estimates. Preserve indoor PLA and AMS 2 Pro compatibility.
+6. **Publication.** Validate only K's exact matched set under
+   `models/modular_shoe_rack_stabilizers.FCStd`, `exports/` with the nine
+   STLs and `modular_shoe_rack_stabilizers.step`, and
+   `reports/validation.json`. Include all K inputs and imported R sources,
+   parameters, runtime, commands, environment, revision, dirty hashes,
+   output hashes, results, logs and limits. Use locking, identity rechecks,
+   exclusive renames, withdrawal verification, report last, installed
+   checks, previous-set retention and rollback. In two isolated copies
+   inside K staging use a verified complete kit set and complete candidate
+   to exercise replacement and U4.8's read-only-baseline failure after
+   withdrawal. Verify restored permissions, exact inventories and hashes.
+   Check R's source, document, exports and record identities before and
+   after execution in both checkouts. Preserve absence where applicable.
+
+#### K5 — Full assurance and guides
+
+Use full assurance because the interacting fits and publication checks
+span components. Shoe storage remains the sole business domain. Planning
+requires independent readiness review. There is no second interacting domain
+for architect review, API/event change for contract review or explicit
+contract/security request. Reassess if scope changes.
+
+Follow U5's complete independent code-review wave on the frozen K0–K4
+diff including new files, followed by one parent-disposed correction batch
+and affected validation. A distinct qa-agent checks the final candidate
+against the full trace. Preserve U5's finding, repeat and amendment rules.
+After QA one documentation-writer synchronizes root `README.md`, the kit
+guide and a short link from R/`README.md`. Cover the entire SPEC A1 item 5,
+including the one-insert, four-insert, brace, one-clip and four-clip trial,
+comparison of A–D under repeated gentle inputs, release, wear and failure
+signs. Document chosen dimensions, adjustments, printed-width selection,
+all quantities, fitted envelope, assembly order, build, validation, backup
+and recovery, evidence locations and pending GUI, slicer and physical work.
+Parent inspects all changed paths, links, claims and whitespace.
+
+#### Requirement-to-delivery trace for A1
+
+| Effective SPEC anchor | Units and outputs | Required evidence |
+| --- | --- | --- |
+| Original body and A1 purpose, preserved behavior, acceptance 1 | K0–K1, K3-P/N, K4.1/6, K6, pair and K assembly | Base identities, independent native kit, repeat, exports, rollback, scoped PR |
+| D and acceptance 2 | K2-D, K3-F, K4.2–3 | Four retained inserts, lift and play comparison, seating and release |
+| A/B and acceptance 2 | K2-AB, K3-F, K4.2–4 | Single reinforced brace, grip travel and lever arms, shoe and rear-corner clearance |
+| C and acceptance 2 | K2-C, K3-F, K4.2–4 | Four external clips per joint, lift restraint, relative travel and full shoulder bearing |
+| Fit and use, envelope, acceptance 3 | K1–K4, stack and fit checks | Independent and combined use, reversibility, widths, sweeps and five-level support cases |
+| Acceptance 4 | K3-N, K4.5, K5 guides | Material totals, oriented bounds, bed islands and manufacturing limits |
+| Acceptance 5, use limits | K5–K6, guides and report | Staged physical trial, pending observations and owner merge boundary |
+
+#### K6 — Verified PR delivery and recovery
+
+The owner override replaces direct-main integration and the main-checkout
+rebuild in U6. Refresh main and verify base, invoking identity, accepted
+paths, ignored outputs, pair, clean index and absence of branch collisions
+again. Create `feat/modular-shoe-rack-stabilizers` at the detached base
+immediately before the first authorized commit. Preserve all bytes. Stage
+only the effective pair, K source, scripts, ignore and guidance files and
+the two external README changes. Inspect the complete staged diff, new
+files and modes, run `git diff --check` and `git diff --cached --check`.
+Exclude generated files. Commit using Conventional Commits.
+
+Immediately after the first verified branch commit containing both approved
+files and before pushing, verify reachability and blob bytes against the
+effective pair. Perform the implement skill's guarded two-path origin cleanup.
+Record start, recheck both captured paths together including branch, HEAD,
+index and bytes, restore only the matching tracked working copies to their
+original main HEAD content, and verify and record both outcomes. Preserve
+unrelated work. Stop on mismatch or uncertain retry identity.
+
+Non-force push with tracking to `origin/feat/modular-shoe-rack-stabilizers`.
+Verify remote SHA, upstream equality, commit paths and effective artifacts.
+Create and verify a single GitHub PR into `main` with the exact branch and
+head SHA, scoped summary, checks and evidence limits. Respect branch rules.
+Leave merging to the owner. Detach the clean worktree at the verified SHA,
+verify the branch is unattached and keep the checkout with its validated
+local files. Report the PR URL, SHA, exact model, STL and report paths,
+cleanup and outstanding physical evidence. The owner can use those files
+before merging.
+
+On a genuine blocker finish independent work and use the implement skill's
+safe DRAFT checkpoint and recovery procedure on this delivery branch only.
+Retain failed-push commits, evidence and worktree. Verify ancestry, branch
+and PR identity before retry. Never force, duplicate a PR, bypass protection
+or push to main. Completion requires all modeled acceptance evidence,
+assurance and guides, local kit publication, verified branch and PR, safe
+origin cleanup and detachment. Physical wobble reduction requires the
+separate owner trial.
+
+#### A1 planning assurance
+
+On 2026-12-24 the independent plan-readiness-reviewer checked the effective
+draft (SHA-256 `478a288773a0747994781ac0cfc07a6354c86d6eed696fea910e2c74e6cad9d8`)
+against the approved effective SPEC, repository rules and FreeCAD procedure.
+The review covered K0–K6, trace, dependencies, ownership, preservation,
+validation, assurance, the owner-selected PR route and cleanup. The reviewer
+reported no outstanding findings. The parent verified the branch observations,
+original artifact bodies and relative links. Geometry, travel, runtime budgets
+and physical performance still require their respective checks.
+
+### Approval record
+
+On 2026-12-24 the owner replied “approve” to the complete effective PLAN
+through `PLAN-modular-shoe-rack-grid-floor-A1` for the approved
+`SPEC-modular-shoe-rack-grid-floor-A1`. Approval covers K0–K6, including
+the separate FreeCAD kit, full assurance and delivery by pull request
+from `feat/modular-shoe-rack-stabilizers` into `main` for the owner to merge.
+Presented file SHA-256
+`176884c98519956b1b2136d17e106f5c104739c29ddb026eb6dd0d49f0696b7c`.
