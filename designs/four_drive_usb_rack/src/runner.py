@@ -13,6 +13,7 @@ import tempfile
 import time
 from uuid import uuid4
 
+from parameters import guide_height
 import publication
 
 
@@ -21,12 +22,7 @@ APPIMAGE = Path(".local/opt/freecad/26.3/FreeCAD_26.3-Linux-x86_64.AppImage")
 APPIMAGE_SHA256 = "e2028091b1e4168ce75f62f49e9a6694932f7865911a712efed1368ee96c39b2"
 VERSION = ["26", "3"]
 IMPORTS = ("Part", "Sketcher", "PartDesign", "Mesh")
-BUDGET = {"build": 300, "alternate": 300, "validate": 900}
-CASES = {
-    "build": ("baseline",),
-    "alternate": ("alternate",),
-    "validate": ("baseline", "repeat", "alternate"),
-}
+BUDGET = {"build": 300, "validate": 900}
 COMPLETION = "FOUR_DRIVE_RACK_COMPLETE"
 
 
@@ -165,6 +161,35 @@ def run_console(executable, stage, log, action, deadline, execution):
                 execution["exit_status"] = process.returncode
 
 
+def check_results(results, action):
+    if not isinstance(results, dict):
+        raise RuntimeError("The staged FreeCAD result lacks validation evidence.")
+    for key in ("parameters", "criteria"):
+        if not isinstance(results.get(key), dict) or not results[key]:
+            raise RuntimeError(f"The staged FreeCAD result lacks {key} evidence.")
+    if not isinstance(results.get("pending"), list):
+        raise RuntimeError("The staged FreeCAD result lacks pending observations.")
+
+    for name in publication.CASES[action]:
+        case = results.get(name)
+        if not isinstance(case, dict):
+            raise RuntimeError(f"The staged FreeCAD result lacks the {name} case.")
+        for key in ("outputs", "native", "print_poses", "step"):
+            if not isinstance(case.get(key), dict) or not case[key]:
+                raise RuntimeError(f"The staged FreeCAD result lacks {name} {key} evidence.")
+        if case.get("guide_height_mm") != guide_height(name):
+            raise RuntimeError(f"The staged FreeCAD result has the wrong guide height for {name}.")
+        if case.get("before_save_matches_reopened") is not True:
+            raise RuntimeError(f"The staged FreeCAD result lacks {name} save/reopen agreement.")
+
+    if action == "validate":
+        if results.get("repeat_matches") is not True:
+            raise RuntimeError("The staged FreeCAD result lacks repeat-build agreement.")
+        variation = results.get("guide45_comparison")
+        if not isinstance(variation, dict) or not variation:
+            raise RuntimeError("The staged FreeCAD result lacks the guide45 comparison.")
+
+
 def read_completion(stage, log, action, execution):
     runtime_prefix = "FOUR_DRIVE_RACK_RUNTIME "
     version_record = None
@@ -199,12 +224,7 @@ def read_completion(stage, log, action, execution):
         raise RuntimeError("The staged FreeCAD result has invalid action or runtime evidence.")
 
     results = record.get("results")
-    if not isinstance(results, dict) or not isinstance(results.get("parameters"), dict) or not results["parameters"]:
-        raise RuntimeError("The staged FreeCAD result lacks effective parameters.")
-    for name in CASES[action]:
-        case = results.get(name)
-        if not isinstance(case, dict) or not isinstance(case.get("outputs"), dict) or not case["outputs"]:
-            raise RuntimeError(f"The staged FreeCAD result lacks {name} output evidence.")
+    check_results(results, action)
     execution["runtime"]["imports"] = record["imports"]
     return results
 
@@ -251,11 +271,10 @@ def interrupt(signum, _frame):
 
 
 def main():
-    actions = {("build",): "build", ("build", "--alternate-clips"): "alternate", ("validate",): "validate"}
-    action = actions.get(tuple(sys.argv[1:]))
-    if action is None:
-        print("Usage: ./scripts/build.sh [--alternate-clips] or ./scripts/validate.sh", file=sys.stderr)
+    if len(sys.argv) != 2 or sys.argv[1] not in BUDGET:
+        print("Usage: ./scripts/build.sh or ./scripts/validate.sh", file=sys.stderr)
         return 2
+    action = sys.argv[1]
     if sys.version_info < (3, 11):
         print("The four-drive rack runner requires Python 3.11 or later.", file=sys.stderr)
         return 1

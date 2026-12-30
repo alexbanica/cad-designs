@@ -63,13 +63,15 @@ def sweep_clear(shape, delta, obstacle, label):
             if face.normalAt(0, 0).dot(direction) > 1e-8:
                 clear(face.extrude(direction), obstacle, label)
         else:
-            # Curved arm roots slide parallel to their cylinder axes.
+            # Only axial motion keeps the curved surface within the end-face sweep.
             require(isinstance(face.Surface, Part.Cylinder) and
                     face.Surface.Axis.cross(direction).Length < 1e-8,
                     f"{label}: use an enclosing prism for a curved sweep")
     return list(delta)
 
 
-def drives(z=0):
-    return [box(x+(p.BAY-p.DRIVE[0])/2, p.FRONT+(p.DEPTH-p.DRIVE[1])/2,
-                z+p.BASE, *p.DRIVE) for x in p.BAYS]
+def drives(z=0, dx=0, dy=0):
+    """Four long-edge seats at a common horizontal offset from center."""
+    require(abs(dx) <= p.PLAY_X and abs(dy) <= p.PLAY_Y, "Drive outside bay play")
+    return [box(x+p.PLAY_X+dx, p.FRONT+p.PLAY_Y+dy, z+p.BASE, *p.DRIVE)
+            for x in p.BAYS]

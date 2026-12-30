@@ -12,7 +12,7 @@ KEY_BASE_H = 2.
 KEY_T = 2.
 NOSE_PLAY = p.JOINT
 LOCK_TRAVEL = p.ENGAGE + p.JOINT
-CHEEK_Y = (p.FRONT + 4., p.CATCH_ZONE[1] - 10.)
+CHEEK_Y = (p.CATCH_ZONE[0] + 4., p.CATCH_ZONE[1] - 10.)
 CHEEK_D, CHEEK_H = 6., 2.7
 CATCH_Y = p.CY - 5.
 CATCH_D = 10.
@@ -106,7 +106,7 @@ def _bar(body, y, front):
 
 def build(bodies):
     """Populate the four supplied bridge bodies without changing placement."""
-    for name, (inner, inward) in zip(("FrameLeft", "FrameRight"), frame_positions()):
+    for name, (inner, inward) in zip(p.FRAMES, frame_positions()):
         _frame(bodies[name], inner, inward)
-    for name, y, front in zip(("BarFront", "BarRear"), p.BAR_Y, (True, False)):
+    for name, y, front in zip(p.BARS, p.BAR_Y, (True, False)):
         _bar(bodies[name], y, front)

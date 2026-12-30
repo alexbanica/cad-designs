@@ -203,3 +203,115 @@ modeled acceptance.
   checking the outer plugs and access to auxiliary USB-C power. Link the
   project from the root README with the two usage configurations. Simultaneous
   operation of four bus-powered drives requires separate hardware verification.
+
+## Amendment 1 — 2026-12-30 — Four long-edge bays with reversible USB access
+
+- Amendment ID: SPEC-four-drive-usb-rack-A1
+- Previous version: Original approved body at `4478b40bf4c55b22948b8389c3aaa844aeb804d6`, SHA-256 `5c84de03fa1535d0b69573e655384d64e9236869eb0e5a754d73fbee7996da4d`
+- Approval: Approved on 2026-12-30
+- Request and purpose: The owner no longer needs a hub and wants the four portable drives lower, with USB facing forward or backward. On 2026-12-30 the owner confirmed the long narrow edge down, four drives side by side, a full-length base and corresponding bridge adjustment.
+
+### Changes against the previous version
+
+| Section / requirement | Before | After | Reason |
+| --- | --- | --- | --- |
+| Purpose, hardware and hub sections | Acer mount and interchangeable clips for four hub profiles | Remove the entire hub assembly, rail, index seats, stops, mounting wall and all hub variants. Retire the hub hardware reference from the active fit requirements. | The owner no longer uses the mount. |
+| Rack behavior and drive pose | 20.9 × 80 × 115.3 installed, USB up | Install each drive 20.9 × 115.3 × 80 in X/Y/Z, resting on its long narrow edge. Each bay accepts either USB direction independently, including mixed orientations. | Lower the drives and allow cabling at either end. |
+| Floor, guides and end restraint | 112.5 × 109.4 base, 81.6 bay depth, shared front wall and full rear stop | Use the 112.5 × 122.9 base and 116.9 clear depth below. Low corner stops replace both transverse barriers. | Support the full length and leave both connector faces accessible. |
+| Bridge and height | Crossbars spaced for the 109.4 base, loaded height 118.3 standalone or 283.3 raised | Fit the longer base, recenter the bridge and lower drives, and retain the 165 support plane. Loaded height is 83 standalone or 248 raised. | Keep both usage modes and the lower vent clearance. |
+| Deliverables and acceptance 1–3 | Seven bodies, two clip families, indexed hub and plug checks | Five bodies, no clips or hub command, both drive directions, independent lift-out and a guide-height variation. | Verify the revised geometry and retain a meaningful parameter check. |
+| Acceptance 4–6 | Hub mass, clip instructions and hub power guidance | Reassess support without the hub, revise print and assembly instructions, and document direct drive cable access. | Keep the evidence and print list specific to the revised rack. |
+
+#### Dimensions and use
+
+All linear dimensions are in mm. Keep the published portable and desktop
+enclosure dimensions above. No new physical, PCB, connector or cable
+measurements were supplied. All clearances, stops, guide positions and
+validation envelopes below are CAD choices. Keep FreeCAD and the existing
+project. The front left underside is the rack origin. X runs right, Y rearward
+and Z up. Turn a drive 180° about Z to change its USB direction.
+
+- Keep the continuous 3 thick floor, four 22.5 wide bays on 28 centers,
+  3 outer guides and 5.5 shared dividers. Each seated drive has its full
+  20.9 × 115.3 edge supported. Centered clearance is 0.8 on each side and
+  at each end. The gap between centered drives remains 7.1.
+- The clear bay extends from Y3 to Y119.9. Front and rear guides occupy
+  Y3–19 and Y103.9–119.9 respectively. Keep five guides per end, each
+  16 long and 50 above the floor, leaving 84.9 open between them and 30
+  of the enclosure above them. Empty rack height remains 53.
+- At each end of each bay, form two integral corner stops on the floor,
+  each extending 3 into the opening from its side, 3 along Y and 3 above
+  the floor. Use Y0–3 and Y119.9–122.9. The low central opening is 16.5
+  wide. Above the stops keep the entire 22.5 width open. No wall, rail or
+  crosspiece may span these openings. The stops restrain straight sliding
+  of the reference envelope while seated. Lift a disconnected drive
+  vertically without moving the other three. Smaller enclosures may lean
+  or have more play.
+- Center the revised bridge at X56.25, Y61.45. Put the bearing bars at
+  Y0–14 and Y108.9–122.9, Z155–165 in shelf coordinates. Adjust the frame
+  spans, keys and locators accordingly. Keep side catches and locating
+  cheeks in the clear side span between guides, clear of the bars and
+  drive paths. Keep the end locators below the drive floor. Retain the
+  138.5 × 160 footprint, 118.5 inside width, 6 lower-drive gap, 14.35
+  side clearances and 30 overhead air gap. With both lower drives present
+  allow 138.5 × 178.75 × 248 before plugs, cable bends and hand access.
+  The former 109.4-deep rack and bridge are not a qualified mixed set.
+
+### Preserved behavior and impact
+
+The original requirements continue except where replaced here. Preserve
+standalone shelf use, the flat underside, tool-free detachable four-piece
+bridge, its positive locks and independent support, and independent forward
+withdrawal of either disconnected desktop drive. Fit and release the empty
+rack without any hub or clips. Keep the original boundaries on real loads,
+cooling, electrical operation, shelf fit and transport.
+
+1. Retain authoritative parameterized Python, one editable native assembly
+   and the FreeCAD validation and preservation rules. Require exactly
+   `Rack`, `FrameLeft`, `FrameRight`, `BarFront` and `BarRear`. Each must
+   have fully constrained sketches, editable native features and one valid
+   connected solid before and after reopening. Supply one print-oriented
+   STL per body, one copy each, and a five-solid assembly STEP. Exclude
+   device envelopes from exports. Remove active clip generation, profiles,
+   checks, print files and the `--alternate-clips` option. Reject that option
+   without publication. Preserve historical builds and the prior validated
+   seven-body set through the verified transition to five bodies. Never
+   overwrite unverified edits or leave obsolete clip files in active exports.
+2. Verify repeatability and independently rebuild a validation-only case
+   with all guide heights reduced from 50 to 45. Expect 48 empty height,
+   35 exposed drive height and unchanged bay widths, stops, seated devices,
+   bridge fit and loaded height. Recheck applicable geometry, motion and
+   exports. Publish only the 50-high guide baseline.
+3. In both setups check four seated drives, full support, the clearance
+   extremes, positive contact against the corner stops in both directions
+   and each complete vertical insertion and extraction path. Check both
+   connector directions per bay, including simultaneous access with adjacent
+   drives facing opposite ways. Verify the open end sections and straight
+   cable approaches outside each end. Use an illustrative 16 wide × 12 high
+   plug centered on each reference drive end, with 30 of outward approach
+   along Y. Check adjacent plugs, stops, guides and bridge features through
+   the drive play. Report actual port offsets, plug sizes, corner radii,
+   cable bends and physical retention as unverified until measured.
+4. Repeat joint seating, release, shelf contact, air-space, access and
+   static support checks with the revised geometry. Cover bare bridge,
+   empty rack, four drives and either outer bay alone. Exclude hub and
+   lower-drive masses. Keep individual print poses, first-layer checks,
+   P2S limits, AMS 2 Pro support and separate CAD, GUI, slicer and hardware
+   evidence. The revised rack base-down envelope is 112.5 × 122.9 × 53.
+   No slicer or physical fit follows from nominal bounds.
+5. Update the project and root guides and local agent instructions for
+   the five-piece design, changed bridge fit, commands, print list, loading
+   and release order, shelf space and cable assumptions. Retain the shared
+   procedures and keep all generated artifacts outside Git.
+
+The original [PLAN](PLAN-four-drive-usb-rack.md) covers the earlier design.
+Its corresponding PLAN-four-drive-usb-rack-A1 revision requires separate
+approval after this specification amendment.
+
+### Approval record
+
+On 2026-12-30 the owner replied “approve” to the explicit request for
+approval of SPEC-four-drive-usb-rack-A1. This approves the complete effective
+SPEC, including the hub removal, reversible long-edge bays, full-length
+floor, matching bridge and revised acceptance criteria. The earlier
+confirmation covered the orientation and full-length base decisions.

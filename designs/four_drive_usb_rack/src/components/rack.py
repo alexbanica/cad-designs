@@ -1,32 +1,27 @@
-"""Native rack body and shared indexing locations in rack coordinates."""
+"""Native rack body in rack coordinates."""
 import parameters as p
 from components import features as f
 
 
-def index_seats():
-    """Bounds of the three left and three right open-top indexing seats."""
-    width = p.LAND_W
-    depth = p.LAND_D
-    y = p.LAND_Y
-    z = p.RAIL[2][1] - p.SEAT_DEPTH
-    for side in ("Left", "Right"):
-        for index, shift in enumerate(p.INDEX, start=1):
-            left_x = p.TOOTH_X + shift - p.SLIDE
-            x = left_x if side == "Left" else p.W - left_x - width
-            yield f"{side}Index{index}", (x, y, z, width, depth, p.SEAT_DEPTH)
+def end_starts():
+    return (("Front", 0.), ("Rear", p.REAR))
 
 
-def build(bodies):
+def build(bodies, guide_height):
+    if guide_height not in p.HEIGHTS.values():
+        raise ValueError(f"Unqualified guide height: {guide_height}")
     rack = bodies["Rack"]
     f.box(rack, "ContinuousFloor", 0, 0, 0, p.W, p.D, p.BASE)
-    f.box(rack, "SharedFrontWall", 0, p.WALL_Y, p.BASE, p.W, p.WALL, p.WALL_H)
-    f.box(rack, "RearDriveStop", 0, p.REAR, p.BASE, p.W, p.STOP, p.REAR_H)
     for index, (x, thickness) in enumerate(p.GUIDES, start=1):
-        f.box(rack, f"FrontGuide{index}", x, p.FRONT, p.BASE,
-              thickness, p.GUIDE, p.GUIDE_H)
-        f.box(rack, f"RearGuide{index}", x, p.REAR - p.GUIDE, p.BASE,
-              thickness, p.GUIDE, p.GUIDE_H)
-    f.pad(rack, "TransverseDovetail", "YZ", 0, p.RAIL, p.W)
-    for name, dimensions in index_seats():
-        f.cut_box(rack, name, *dimensions)
+        for end, y in (("Front", p.FRONT), ("Rear", p.REAR - p.GUIDE)):
+            f.box(rack, f"{end}Guide{index}", x, y, p.BASE,
+                  thickness, p.GUIDE, guide_height)
+    for index, x in enumerate(p.BAYS, start=1):
+        for end, y in end_starts():
+            for side, stop_x in (("Left", x), ("Right", x + p.BAY - p.STOP)):
+                root_x = stop_x - p.STOP_ROOT if side == "Left" else stop_x + p.STOP
+                f.box(rack, f"{end}Root{index}{side}", root_x, y, p.BASE,
+                      p.STOP_ROOT, p.STOP, p.STOP)
+                f.box(rack, f"{end}Stop{index}{side}", stop_x, y, p.BASE,
+                      p.STOP, p.STOP, p.STOP)
     return rack

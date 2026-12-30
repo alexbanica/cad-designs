@@ -363,3 +363,257 @@ Main-only accepted delivery precludes pushing partial checkpoints. For a
 failed push retain the local commit and verify identity, remote ancestry
 and recovery evidence before retrying. Never overwrite unrelated changes
 or publish to a fallback branch.
+
+## Amendment 1 — 2026-12-30 — Long-edge drive rack and five-body publication
+
+- Amendment ID: PLAN-four-drive-usb-rack-A1
+- Previous version: Original approved PLAN at `4478b40bf4c55b22948b8389c3aaa844aeb804d6`, SHA-256 `ba1593f05268825004cb1f41f380cf9643702435367d6e6a5a7c77f14140a30f`
+- Approval: Approved on 2026-12-30
+- Request and purpose: Implement the owner's hub removal and independently reversible drive poses under the [approved SPEC](SPEC-four-drive-usb-rack.md) including SPEC-four-drive-usb-rack-A1. Replace the original SPEC digest above with the effective approved SHA-256 `144f85bcb03599d89e90862cfa0caa73cfb6015ec1e5f2c717666c6371cb45a1`.
+
+### Changes against the previous version
+
+| Section / requirement | Before | After | Reason |
+| --- | --- | --- | --- |
+| U0 and U6 | New project and incoming untracked pair | Modify the tracked project and pair on the refreshed main baseline. Preserve the existing validated assembly through replacement. | The original design has been delivered. |
+| U1–U3 | Seven bodies, vertical devices, adjustable hub hardware and 109.4 floor depth | Five bodies, four long-edge seats, low corner restraints and bridge geometry for 122.9 depth. Delete the two clip modules. | Support the full length and leave both USB approaches clear. |
+| U4 and modeled acceptance | Hub profiles, locks, top plugs, hub mass and clip replacement | Check both end approaches, seating, removal, bridge retention and balance without hub mass. Vary only the guide height. | Match the revised mechanical interfaces. |
+| Runtime and outputs | Alternate clip build and nine generated files per candidate | Reject the retired option. Stage five STLs, native and STEP per case. Accept the exact prior inventory only for preservation and recovery. | Avoid stale active clip files and loss of validated work. |
+| U5–U6 and trace | Original documentation, original review evidence and alternate clip rerun | Review the entire effective revision, update usage and acceptance, verify the migration in the invoking checkout and retain the prior set. | Deliver a usable matched set on main. |
+
+### Preserved behavior and impact
+
+This amendment supersedes the original work assignments and feature-specific
+checks below their respective headings. Retain the original U0–U6 order,
+execution budgets, numerical tolerances, operating environment, shared
+procedures, preservation, validation order, delegation limits, checkpoint
+and delivery safeguards unless explicitly changed below. Use only the
+approved pair, applicable instructions, current project, direct dependencies
+and deterministic failures. Preserve other designs, historical runs and
+shared procedures. No printer operation, installs or system configuration.
+All dimensions are in mm. P still denotes `designs/four_drive_usb_rack/`.
+
+#### U0 — Entry and preservation
+
+Parent verifies the effective approvals and file hashes, then applies the
+original U0 refresh and matching-tip checks. At planning the invoking
+`/home/alexbanica/workspace/cad-designs` is on `main` at
+`4478b40bf4c55b22948b8389c3aaa844aeb804d6`. This is an observation.
+Use refreshed `origin/main` and the original clean detached worktree path
+`/tmp/agent-worktrees/cad-designs/four-drive-usb-rack`. Both files under
+`specs/` are now tracked. Verify the detached copies initially match HEAD,
+then transfer the approved working bytes and compare both digests. Preserve
+the invoking originals for same-main integration. No separate branch,
+origin artifact cleanup or PR.
+
+Before any source work and again before integration, rebuild or replacement,
+verify both project locations, ignored outputs, transaction state and native
+provenance under the repository rules. During planning the invoking native
+SHA-256 was `2aa3c8c0235ef22c52eafd5c82956daeaa9199e0635b3503905915529bfbc9f2`
+and all nine installed files matched the validated report. Recheck live.
+An independent change, unverified native file or ambiguous recovery requires
+preservation and the owner's keep/discard decision as applicable. Never
+delete old exports to clear a preflight error. In the clean worktree stage
+an isolated byte-verified copy of the validated prior active models, exports
+and matching report from the invoking project for the transition check.
+Keep the originals in place. If no prior set exists anywhere, use a fresh
+installation and report the unavailable transition evidence. A previously
+observed set disappearing unexpectedly is a conflict.
+
+#### U1 — Shared inputs
+
+Parent updates the validation contract in P's README before geometry,
+then owns `src/parameters.py` and `src/geometry.py`. Freeze the input
+and checker interfaces before delegation. Retain the native features,
+print inspection helpers, shell entry points and ignore rules unless an
+integration correction is necessary. Limit project instructions about hub
+families to the historical design superseded by SPEC A1.
+
+- Replace all hub inputs with the A1 drive pose, stops, USB approach and
+  guide-height choices. Retain bridge allowances and the five named body
+  print normals by name. Use 20.9 × 115.3 × 80 envelopes, 22.5 × 116.9
+  clear bays, 28 pitch and a 112.5 × 122.9 × 3 floor. Derive centered
+  placements and ±0.8 horizontal excursions in both axes.
+- Use `baseline` and `repeat` at 50 and validation-only `guide45` at 45.
+  Pass the selected height explicitly through assembly, rack generation
+  and inspection. Reject unsupported and nonfinite values. Keep the
+  default fixed at 50. Remove obsolete qualified profiles and hub mass.
+- Derive the frame, bar and lower-device transforms from X56.25, Y61.45.
+  Preserve the 160 feet, 138.5 width, 118.5 inner opening, 155 underside
+  and 165 support plane. Rack-local Z0 is the underside. Only the rack
+  moves up 165 in the native raised assembly.
+
+#### U2 — Bounded execution and migration
+
+Run U2b and U2c as disjoint parallel developer assignments after U1.
+The existing U2a feature helper needs no new implementation. Parent
+verifies both contracts before U3.
+
+- **U2b** owns `src/runner.py` and the two shell scripts if needed.
+  Keep the private, bounded FreeCAD 26.3 console contract. Accept only
+  argument-free `./scripts/build.sh` (baseline staged only, 300 s) and
+  `./scripts/validate.sh` (baseline, repeat and guide45, 900 s total).
+  Reject any other arguments with nonzero status before console dispatch
+  or publication. Remove the alternate action, budget, help and result
+  expectations. Require structured completion for the selected cases.
+- **U2c** owns `src/publication.py`. The current inventory is exactly
+  `models/FourDriveRack.FCStd`, `exports/FourDriveRack.step` and one
+  `exports/<body>.stl` for each of Rack, FrameLeft, FrameRight, BarFront
+  and BarRear. For an installed predecessor only, recognize that set plus
+  `exports/ClipLeft.stl` and `exports/ClipRight.stl`. Require the validated
+  report to match the entire actual inventory and every hash. Reject mixed,
+  partial, changed or unexpected files. Keep fresh empty installation
+  support. Every new case must have the current seven files and no extras.
+  Preserve locking, preflight, source and output rechecks, no-replace
+  operations, journal and rollback. Move the entire old set and report
+  into the retained run backup. Verify backup hashes, install only the
+  baseline with its report last, and verify the installed set. Recovery
+  must handle either prior inventory without losing a concurrent edit.
+  Keep old staging and logs, including earlier clip variants.
+
+#### U3 — Mechanical work
+
+Run the following disjoint developer units in parallel against frozen U1–U2
+inputs. Use the existing native constrained profile and pad helpers.
+Parent owns U3b retirement of `src/components/clips.py` and
+`src/clip_checks.py` and removes all dependent dispatch in U4. No replacement
+hub geometry, locks or external device models enter the assembly.
+
+- **U3a** owns `src/components/rack.py` and `src/rack_checks.py`. Replace
+  transverse walls, rail and seats with ten guides and sixteen integral
+  3 × 3 × 3 corner stops. Use the exact A1 guide and stop intervals and
+  the 3 outer and 5.5 shared thicknesses. Inspect actual material and
+  clearance sections, full floor contact, 84.9 open guide span, both end
+  apertures, device travel and plug approaches as specified below.
+- **U3c** owns `src/components/bridge.py` and `src/bridge_checks.py`.
+  Reposition the frame span, sockets, keys, shoulders and bearing bars
+  at Y0–14 and Y108.9–122.9. The original front cheek formula would now
+  intersect a bar. Place the 6-deep cheek pairs at Y23–29 and Y93.9–99.9,
+  with the 10-deep catches centered on Y61.45. Keep end locators 2.7
+  above the bearing plane and retain the 0.25 locator play, 0.30 joint
+  allowance, 1 engagement and 1.3 release travels. These layout defaults
+  may be adjusted within the approved open spans if needed for clearance.
+  Remove hub and shoe paths and masses. Keep complete locked, released,
+  lower-drive access and support checks on the resized bridge.
+
+#### U4 — Integration and validation
+
+Parent owns `src/main.py`, `src/validate.py`, integration corrections
+and working documentation. Use explicit rack and bridge identities in
+grouping and transforms. Eliminate seven-body indexing, hub imports,
+clip checks and variants. Bind each case's effective parameters, structure,
+native and export measurements, paths, comparisons, limits and file hashes
+to the report. Apply the original ordered checks with these replacements.
+
+1. Verify native history, zero sketch freedom, valid tips, one connected
+   positive solid per body and all dimensional and mechanical checks
+   before and after reopening. Require five bodies and five placed STEP
+   solids. Compare all five bed meshes to the native parts, including
+   corners and locking features. Repeat the baseline independently.
+   Run all applicable checks for guide45. Verify only the upper 5 of
+   each guide is removed, with empty height 48, exposed height 35,
+   unchanged stops, floor, drive poses, bridge geometry and loaded heights.
+   Baseline empty height is 53, exposure 30 and loaded heights 83 and 248.
+2. In both rack setups use actual faces, bounding sections and continuous
+   swept envelopes. Check the full supported edge at center and play limits,
+   contact at both longitudinal limits and blocked additional movement
+   against each corner pair. Verify 16.5 clear between low stops and 22.5
+   above. Check each disconnected drive's complete vertical withdrawal and
+   reverse insertion through permitted play with neighbors seated. Check
+   both USB directions independently for all four bays, including all-front,
+   all-rear and mixed orientations. Use simultaneous 16 wide × 12 high
+   illustrative plug prisms centered at the end faces, extending 30 outward
+   along Y, through the full play range. Verify against the rack, bridge,
+   neighboring devices and plugs. Distinguish intended contacts from
+   penetration. Keep corner radii, real port offsets and cable bends pending.
+3. Check all four keyed bar seats and both catches, bearing, positive
+   obstruction, restrained root flexure envelopes and full released
+   assembly and withdrawal paths. Verify locator positions and clearances,
+   shelf contact, the 30 air space across both lower footprints, all air
+   exits, independent forward removal and rear cable access. Keep the
+   original lower-drive gaps and centered projections. Check the support
+   polygons for the bare bridge and both rack setups empty, full and
+   loaded in either outside bay alone. Use 1.25 g/cm³ plastic and 260 g
+   per portable drive. Exclude lower drives and all hub mass.
+4. Repeat the original manufacturing checks for each current body and
+   variant. Keep the rack flat with a single 13,826.25 mm² contact,
+   frames outer face down and bars bearing face down. Record all individual
+   island outlines, narrow sections, local stability, growth and joins.
+   Check actual bed bounds against 256 per axis with known additions and
+   profile exclusions. Report unavailable slicer, GUI, Windows and physical
+   evidence separately. Keep the original material guidance for bridge
+   latches. No unit tests or conventional test-first phases.
+5. From P, check both scripts separately with `bash -n`. Run the two
+   supported commands serially and check that `./scripts/build.sh --alternate-clips`
+   fails with unchanged published inventory and no new candidate. Verify
+   the standalone build leaves the old set intact and the validated
+   transition preserves all nine prior files and the old report in the
+   backup. Inspect the active five-piece print list, staged repeat and
+   guide45, hashes and logs. Verify a subsequent build on the new set
+   leaves it unchanged. Keep all generated data out of Git.
+
+#### U5–U6 — Assurance, documentation and delivery
+
+Keep full assurance for coupled mechanical interfaces and the inventory
+migration. One business domain covers storage and access for external
+drives. No separate interacting domain requires architect review. The
+removed local CLI switch is outside API/event review. No explicit
+contract or security review was requested. Keep the original independent
+code-reviewer wave, consolidated corrections and affected checks, final
+qa-agent pass, qualifying repeat criteria and one final documentation-writer
+pass. Review the full effective trace, both output inventories, prior backup,
+CLI behavior, all motion and export evidence and all three working documents.
+Parent prepares P's README and AGENTS and root README before review,
+including removal of obsolete hub instructions, five-part print list,
+no mixed bridge qualification, guide variation, loading, direct cabling,
+support and evidence limits. Check editorial changes, commands and links.
+
+Retain original U6 with these changes. Reconcile tracked edits and both
+module deletions, preserve the approved invoking pair and all unrelated
+work. Recheck the invoking model and installed inventory before transferring
+accepted source changes. In invoking P repeat the U4 command and migration
+checks on the actual prior set, retaining its backup and new validated
+baseline. Replace every requirement to produce alternate clips with
+guide45 validation and rejection of the obsolete option. Inspect new,
+modified, deleted and ignored files, exact staged bytes and modes, and run
+both Git whitespace checks. Commit the complete accepted change on local
+`main` and non-force `git push origin main`. Verify fresh upstream, remote
+commit, delivered tree, effective pair and local outputs. The previous
+direct push reported a GitHub pull-request rule bypass. Report any such
+server notice, use no protection override and stop on rejection. Retain
+unique validation evidence in ignored project logs. Restore only verified
+scratch changes to their detached baseline, including the two removed
+modules, then remove the clean worktree without force after remote proof.
+The original DRAFT, recovery and no-partial-push rules still apply. Done
+requires every applicable original and A1 criterion, review disposition,
+documentation, publication, backup, remote verification and cleanup.
+
+#### Requirement-to-delivery trace
+
+| Effective SPEC anchor | Units and ownership | Required evidence |
+| --- | --- | --- |
+| A1 purpose, hardware, hub retirement and impact 1 | U0–U4 parameters, rack, clip deletions, assembly, runner and publisher | Approved bytes, preservation, no active hub, five editable bodies, rejection of retired option, verified old and new inventories |
+| Dimensions and use 1–3, impact 3 | U1, U3a, U4 geometry and rack checks | Supported long edges, centered and extreme play, guide and stop sections, both USB ends, mixed plugs, independent lift-out in both modes |
+| Dimensions and use 4, original bridge steps 1–3, impact 4 | U1, U3c, U4 bridge and checks | Seating, reversible locks, raised envelope, independent lower access, ventilation and load margins |
+| Original acceptance 1–2 and A1 impact 1–2 | U2, U4, U6 native validation, manufacturing, runner and publisher | Reopen, repeat, 45 variation, five STLs, STEP, report, backup and matched baseline |
+| Original acceptance 5 and A1 impact 4 | U4–U5 print inspection and guides | Bed extents, contact islands, PETG, P2S and AMS 2 Pro limits, separate pending observations |
+| Original acceptance 6 and A1 impact 5 | U4–U6 three documents and Git | Checked usage, measurements, commands, limitations, links, clean accepted scope, origin/main and worktree disposition |
+
+#### A1 planning assurance
+
+On 2026-12-30 the independent plan-readiness-reviewer verified the approved
+effective SPEC digest above and reviewed the complete effective PLAN draft
+(SHA-256 `5f61d0c3859e62f79012a412e034a67062575daf6078acbf9ca136eadae9733a`
+before this record). The review covered repository and project rules,
+FreeCAD procedure, current source interfaces, ownership, sequencing, geometry
+and validation trace, prior-set migration, assurance, documentation and
+delivery. It found no outstanding readiness gaps. Parent verified the prior
+native and output hashes. Revised CAD and manufacturing evidence remain
+for implementation.
+
+### Approval record
+
+On 2026-12-30 the owner replied “approve” to the explicit request for
+approval of PLAN-four-drive-usb-rack-A1. This separately approves the
+complete effective PLAN against approved SPEC-four-drive-usb-rack-A1,
+including five-body migration, assurance, validation and delivery to main.

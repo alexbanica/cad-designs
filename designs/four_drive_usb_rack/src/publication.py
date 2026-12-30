@@ -17,10 +17,10 @@ from parameters import BODIES
 MODEL = "models/FourDriveRack.FCStd"
 REPORT = "reports/validation.json"
 OUTPUTS = {MODEL, "exports/FourDriveRack.step", *(f"exports/{body}.stl" for body in BODIES)}
+PREDECESSOR_OUTPUTS = OUTPUTS | {"exports/ClipLeft.stl", "exports/ClipRight.stl"}
 SLOTS = ("models", "exports", REPORT)
 JOURNAL = ".publication-pending.json"
-CASES = {"build": ("baseline",), "alternate": ("alternate",),
-         "validate": ("baseline", "repeat", "alternate")}
+CASES = {"build": ("baseline",), "validate": ("baseline", "repeat", "guide45")}
 
 
 def exists(path):
@@ -118,12 +118,14 @@ def clear_journal(stage):
 
 
 def output_snapshot(project):
+    """Verify the installed set, including a complete validated predecessor."""
     directory(project / "reports")
     slots = {name: inventory(project / name, name) for name in SLOTS}
     outputs = {**(slots["models"] or {}), **(slots["exports"] or {})}
     if outputs or slots[REPORT]:
         record = read_record(project / REPORT)
-        if (record.get("status") != "validated" or outputs.keys() != OUTPUTS
+        if (record.get("status") != "validated"
+                or outputs.keys() not in (OUTPUTS, PREDECESSOR_OUTPUTS)
                 or record.get("outputs") != outputs
                 or file_hash(project / REPORT) != slots[REPORT]):
             raise RuntimeError("Installed hashes or inventory differ from the last validated report")
@@ -242,6 +244,8 @@ def remaining(execution):
 def verify_cases(stage, action, results):
     for case in CASES[action]:
         root = directory(stage / case)
+        if {path.name for path in root.iterdir()} != {"models", "exports"}:
+            raise RuntimeError(f"Incomplete or unexpected output directories for {case}")
         actual = {**(inventory(root / "models", "models") or {}),
                   **(inventory(root / "exports", "exports") or {})}
         if actual.keys() != OUTPUTS or actual != results[case]["outputs"]:
@@ -256,7 +260,8 @@ def publish(project, stage, before, report, execution):
     paths = transaction_paths(project, stage)
     old = before["installed"]
     new = {slot: inventory(paths[slot][0], slot) for slot in SLOTS}
-    if {**(new["models"] or {}), **(new["exports"] or {})} != report["outputs"]:
+    outputs = {**(new["models"] or {}), **(new["exports"] or {})}
+    if outputs.keys() != OUTPUTS or outputs != report["outputs"]:
         raise RuntimeError("The baseline changed before publication")
     if preflight(project) != before:
         raise RuntimeError("Published files or project source changed before publication")

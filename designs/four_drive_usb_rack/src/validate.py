@@ -7,25 +7,21 @@ import Part
 from geometry import bounds, clear, move, near, require
 import parameters as p
 import bridge_checks
-import clip_checks
 import rack_checks
 
 
 def qualified():
     """Reference values independent of derived geometry. Requalify before changing these."""
-    for profile in p.PROFILES:
-        p.profile(*profile)
-    require(p.PROFILES == ((105,9,30), (95,9,30), (85,9,30), (85,8,32)), "hub sections")
-    require(p.DRIVE == (20.9,80,115.3) and p.DESKTOP == (41.9,178.75,125), "devices")
-    require(p.INDEX == (0,5,10) and p.PLUG == (16,12), "indexes or assumed plugs")
-    require(p.RAIL == ((3,3), (7,3), (8.5,6), (1.5,6)), "unqualified rail")
+    require(p.BODIES == ("Rack", "FrameLeft", "FrameRight", "BarFront", "BarRear"),
+            "unexpected component list")
+    require(p.HEIGHTS == {"baseline": 50, "repeat": 50, "guide45": 45}, "guide cases")
+    require(p.DRIVE == (20.9,115.3,80) and p.DESKTOP == (41.9,178.75,125), "devices")
+    require(p.PLUG == (16,12) and p.APPROACH == 30, "illustrative USB approach")
+    require(p.BAR_Y == (0,108.9) and p.CATCH_ZONE == (19,103.9), "bridge alignment")
     for keys, values in (
-        ("TOOTH_X TOOTH_W TOOTH_D TOOTH_Y SEAT_DEPTH DENSITY DRIVE_G HUB_G",
-         (24.75,2,3,3.5,1.25,.00125,260,45)),
-        ("BASE BAY DEPTH PITCH OUTER DIVIDER GUIDE GUIDE_H WALL_Y WALL WALL_H STOP REAR_H W D",
-         (3,22.5,81.6,28,3,5.5,16,50,21.8,3,26,3,8,112.5,109.4)),
-        ("ARM_X ARM_W ARM_T HOOK NOSE V_PLAY FACE END_T END_D END_H END_PLAY",
-         (4.75,5,2,1.6,.8,.5,.3,2,9,4,.5)),
+        ("BASE BAY DEPTH PITCH OUTER DIVIDER GUIDE GUIDE_H STOP FRONT REAR W D CX CY",
+         (3,22.5,116.9,28,3,5.5,16,50,3,3,119.9,112.5,122.9,56.25,61.45)),
+        ("PLAY_X PLAY_Y DENSITY DRIVE_G STOP_ROOT", (.8,.8,.00125,260,1)),
         ("BRIDGE_W INNER FRAME_W FOOT FOOT_H LOWER_GAP AIR BAR_Z RISE BAR_H BAR_D",
          (138.5,118.5,10,160,6,6,30,155,165,10,14)),
         ("SLIDE JOINT ENGAGE ROOT DIM NOISE MESH_DEFLECTION MESH_BOUND REPEAT_REL MESH_REL PLATE",
@@ -40,7 +36,7 @@ def solid(shape, name):
             and shape.Volume > 0 and isfinite(shape.Volume), name+" invalid solid")
 
 
-def inspect_native(doc, alternate):
+def inspect_native(doc, guide_height):
     doc.recompute()
     bodies = {b.Name: b for b in doc.Objects if b.TypeId == "PartDesign::Body"}
     require(set(bodies) == set(p.BODIES), "unexpected body set")
@@ -70,14 +66,16 @@ def inspect_native(doc, alternate):
     print("Assembly bounds", {k: bounds(s) for k,s in shapes.items()}, flush=True)
     for a, b in combinations(shapes, 2):
         clear(shapes[a], shapes[b], a+" and "+b)
-    local = dict(shapes)
-    for name in p.BODIES[:3]:
-        local[name] = move(shapes[name], dz=-p.RISE)
-        near(history[name]["placement"][2], p.RISE, name+" assembly height")
-    evidence = {"bodies": history}
-    for key, module in (("rack", rack_checks), ("clips", clip_checks), ("bridge", bridge_checks)):
-        print("Checking", key, flush=True)
-        evidence[key] = module.check(local, alternate)
+    for name, body in bodies.items():
+        expected = (0, 0, p.RISE if name == "Rack" else 0)
+        for actual, nominal in zip(history[name]["placement"], expected):
+            near(actual, nominal, name+" assembly translation")
+        near(body.Placement.Rotation.Angle, 0, name+" assembly rotation", 1e-8)
+    local = dict(shapes, Rack=move(shapes["Rack"], dz=-p.RISE))
+    print("Checking rack", flush=True)
+    evidence = {"bodies": history, "rack": rack_checks.check(local, guide_height)}
+    print("Checking bridge", flush=True)
+    evidence["bridge"] = bridge_checks.check(local)
     return shapes, evidence
 
 
@@ -100,7 +98,7 @@ def compare(left, right, path=""):
 def step(shapes, path):
     Part.makeCompound(list(shapes.values())).exportStep(str(path))
     remaining = list(Part.read(str(path)).Solids)
-    require(len(remaining) == 7, "STEP count")
+    require(len(remaining) == len(p.BODIES), "STEP count")
     result = {}
     for name, shape in shapes.items():
         target = bounds(shape)

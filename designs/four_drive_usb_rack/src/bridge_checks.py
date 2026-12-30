@@ -5,8 +5,8 @@ from components import bridge as b
 from geometry import blocked, bounds, box, clear, drives, filled, move, near, require, sweep_clear
 
 
-FRAMES = ("FrameLeft", "FrameRight")
-BARS = ("BarFront", "BarRear")
+FRAMES = p.FRAMES
+BARS = p.BARS
 
 
 def _bridge_bounds(parts):
@@ -26,7 +26,11 @@ def _bridge_bounds(parts):
         near(measured[3], p.RIGHT+p.FRAME_W, "bar right edge")
         near(measured[2], p.BAR_Z, "bar bearing underside")
         filled(bar, box(0, y, p.BAR_Z, p.W, p.BAR_D, p.BAR_H), "rack bearing beam")
-    return {"width_mm": bounds(right)[3]-bounds(left)[0], "seating_z_mm": p.RISE}
+    left_edge, right_edge = bounds(left)[0], bounds(right)[3]
+    return {"width_mm": near(right_edge-left_edge, p.BRIDGE_W, "bridge width"),
+            "shelf_footprint_mm": [right_edge-left_edge, p.FOOT],
+            "foot_contact_area_each_mm2": p.FRAME_W*p.FOOT,
+            "seating_z_mm": p.RISE}
 
 
 def _key_joints(parts):
@@ -45,7 +49,10 @@ def _key_joints(parts):
                 for shape, z in ((frame, p.BAR_Z-skin), (bar, p.BAR_Z)):
                     filled(shape, box(x, y, z, b.KEY_X, p.BAR_D, skin), "bar shoulder")
             pry = b.NOSE_PLAY+.1
+            clear(move(bar, dz=b.NOSE_PLAY), frame, "bar free lift before latch contact")
             lift = blocked(move(bar, dz=pry), frame, "locked bar lift")
+            for dx, dy in ((p.JOINT, 0), (-p.JOINT, 0), (0, p.JOINT), (0, -p.JOINT)):
+                clear(move(bar, dx=dx, dy=dy), frame, "key socket play")
             shear = {axis: blocked(move(bar, dx=dx, dy=dy), frame, f"key {axis}")
                      for axis, dx, dy in (("+X", p.JOINT+.1, 0),
                                          ("-X", -p.JOINT-.1, 0),
@@ -70,12 +77,18 @@ def _key_joints(parts):
             sweep_clear(key_head, (0, release, 0), bar, "bar key head flex path")
             released_head = move(key_head, dy=release)
             fixed = frame.cut(key_head)
-            clear(released_head, fixed, "bar key head return space")
-            sweep_clear(bar, (0, 0, p.BAR_H+4), fixed, "released bar withdrawal")
-            sweep_clear(bar, (0, 0, p.BAR_H+4), released_head, "withdrawal past released key")
+            sweep_clear(key_head, (0, release, 0), fixed, "bar key head return space")
+            travel = (0, 0, p.BAR_H+4)
+            sweep_clear(bar, travel, fixed, "released bar insertion and withdrawal")
+            sweep_clear(bar, travel, released_head, "motion past released key")
+            other_frame = parts[FRAMES[1-FRAMES.index(frame_name)]]
+            clear(stem, other_frame, "bar key flexure past opposite frame")
             joints[frame_name] = {"shoulder_strip_width_mm": b.KEY_X,
                                   "locked_lift_overlap_mm3": lift,
                                   "shear_overlap_mm3": shear,
+                                  "socket_play_per_face_mm": p.JOINT,
+                                  "head_engagement_mm": p.ENGAGE,
+                                  "insertion_and_withdrawal_mm": travel[2],
                                   "lock_travel_mm": release,
                                   "lock_direction": "+Y"}
         results[bar_name] = joints
@@ -83,94 +96,121 @@ def _key_joints(parts):
     return results
 
 
-def _rack_release(parts, rack, clips):
+def _rack_locators(parts, rack):
+    """Measure the locating faces and verify the rack can reach every stop."""
+    results = {}
+    for name, (inner, inward) in zip(FRAMES, b.frame_positions()):
+        faces = []
+        x = min(inner-inward*p.FRAME_W, inner+inward*abs(p.LEFT))
+        for y in b.CHEEK_Y:
+            cheek = parts[name].common(box(x, y, p.RISE, p.FRAME_W+abs(p.LEFT),
+                                          b.CHEEK_D, b.CHEEK_H))
+            require(cheek.Volume > p.NOISE, f"{name}: missing locating cheek")
+            measured = bounds(cheek)
+            near(measured[1], y, f"{name}: cheek position")
+            near(measured[4], y+b.CHEEK_D, f"{name}: cheek depth")
+            gap = -measured[3] if inward == 1 else measured[0]-p.W
+            faces.append(near(gap, p.SLIDE, f"{name}: side locator clearance"))
+        results[name] = {"play_mm": faces}
+    for name, front in zip(BARS, (True, False)):
+        bar = parts[name]
+        x = p.CX-b.LOCATOR_W/2
+        y = -p.SLIDE-b.LOCATOR_T if front else p.D
+        locator = bar.common(box(x, y, p.RISE, b.LOCATOR_W, p.SLIDE+b.LOCATOR_T,
+                                 p.BASE))
+        require(locator.Volume > p.NOISE, f"{name}: missing end locator")
+        measured = bounds(locator)
+        near(measured[5], p.RISE+b.LOCATOR_H, f"{name}: end locator height")
+        gap = -measured[4] if front else measured[1]-p.D
+        results[name] = {"play_mm": [near(gap, p.SLIDE, f"{name}: end clearance")]}
+
+    for name, dx, dy in ((FRAMES[0], -p.SLIDE, 0), (FRAMES[1], p.SLIDE, 0),
+                         (BARS[0], 0, -p.SLIDE), (BARS[1], 0, p.SLIDE)):
+        for obstacle in parts.values():
+            sweep_clear(rack, (dx, dy, 0), obstacle, f"rack play to {name}")
+        results[name]["blocked_overtravel_mm3"] = blocked(
+            move(rack, dx=dx*1.4, dy=dy*1.4), parts[name], f"rack locator {name}")
+    return results
+
+
+def _rack_release(parts, rack):
     results = {}
     lift_travel = max(bounds(shape)[5] for shape in parts.values())-p.RISE+1
-    for name in (*FRAMES, *BARS):
+    travel = (0, 0, lift_travel)
+    for name, y in zip(BARS, p.BAR_Y):
+        clear(rack, parts[name], f"rack seated on {name}")
+        filled(rack, box(0, y, p.RISE, p.W, p.BAR_D, .1), f"rack bearing on {name}")
+        sweep_clear(rack, travel, parts[name], f"rack insertion and withdrawal past {name}")
+
+    for name, (inner, inward) in zip(FRAMES, b.frame_positions()):
         obstacle = parts[name]
-        for upper in (rack, *clips):
-            clear(upper, obstacle, f"seated upper assembly / {name}")
-        if name in BARS:
-            sweep_clear(rack, (0, 0, lift_travel), obstacle, f"rack lift past {name}")
-            continue
-        i = FRAMES.index(name)
-        inner, inward = b.frame_positions()[i]
-        pry = b.NOSE_PLAY+.1
-        lift = blocked(move(rack, dz=pry), obstacle, f"{name} captures base")
-        x = min(inner-b.CATCH_T*inward-2*inward, inner+b.CATCH_REACH*inward)
+        clear(rack, obstacle, f"seated rack / {name}")
+        clear(move(rack, dz=b.NOSE_PLAY), obstacle, f"rack free lift to {name} catch")
+        lift = blocked(move(rack, dz=b.NOSE_PLAY+.1), obstacle, f"{name} captures base")
+        x = min(inner+inward*b.CATCH_X, inner+inward*b.CATCH_REACH)
         z = p.RISE+p.BASE+b.NOSE_PLAY
-        head = obstacle.common(box(x, b.CATCH_Y, z, b.CATCH_REACH+b.CATCH_T+4,
+        head = obstacle.common(box(x, b.CATCH_Y, z, b.CATCH_REACH-b.CATCH_X,
                                    b.CATCH_D, 10))
-        require(head.Volume > p.NOISE, "missing rack latch head")
+        require(head.Volume > p.NOISE, f"{name}: missing rack latch head")
         measured = bounds(head)
+        near(measured[1], b.CATCH_Y, f"{name}: catch position")
+        near(measured[4], b.CATCH_Y+b.CATCH_D, f"{name}: catch depth")
         overlap = measured[3] if inward == 1 else p.W-measured[0]
-        near(overlap, p.ENGAGE, "rack catch hook projection")
-        sweep_clear(head, (-inward*b.CATCH_TRAVEL, 0, 0), rack, "rack catch head flex path")
+        near(overlap, p.ENGAGE, f"{name}: rack catch hook projection")
+        catch_motion = (-inward*b.CATCH_TRAVEL, 0, 0)
+        sweep_clear(head, catch_motion, rack, f"{name}: rack catch head flex path")
         stem_max = b.CATCH_X+b.CATCH_T+p.ROOT
         stem_min = b.CATCH_X-b.CATCH_TRAVEL
         stem_x = min(inner+inward*stem_min, inner+inward*stem_max)
         stem = box(stem_x, b.CATCH_Y, p.BAR_Z, stem_max-stem_min, b.CATCH_D, z-p.BAR_Z)
-        for upper in (rack, *clips):
-            clear(stem, upper, "rack catch rooted stem flex space")
-        released_head = move(head, dx=-inward*b.CATCH_TRAVEL)
+        clear(stem, rack, f"{name}: rooted stem flex space")
+        for other_name, other in parts.items():
+            if other_name != name:
+                clear(stem, other, f"{name}: stem past {other_name}")
+                sweep_clear(head, catch_motion, other, f"{name}: head past {other_name}")
+        released_head = move(head, dx=catch_motion[0])
         fixed = obstacle.cut(head)
-        clear(released_head, fixed, "rack catch return space")
-        sweep_clear(rack, (0, 0, lift_travel), fixed, "rack withdrawal past fixed frame")
-        sweep_clear(rack, (0, 0, lift_travel), released_head, "rack withdrawal past released catch")
+        sweep_clear(head, catch_motion, fixed, f"{name}: rack catch return space")
+        sweep_clear(rack, travel, fixed, f"rack insertion and withdrawal past fixed {name}")
+        sweep_clear(rack, travel, released_head, f"rack motion past released {name} catch")
         results[name] = {"locked_lift_overlap_mm3": lift,
+                         "engagement_mm": overlap,
                          "catch_travel_mm": b.CATCH_TRAVEL,
                          "catch_direction": "-X" if inward == 1 else "+X"}
-    for name, dx, dy in (("FrameLeft", -p.SLIDE-.1, 0),
-                         ("FrameRight", p.SLIDE+.1, 0),
-                         ("BarFront", 0, -p.SLIDE-.1),
-                         ("BarRear", 0, p.SLIDE+.1)):
-        results.setdefault(name, {})["horizontal_capture_mm3"] = blocked(
-            move(rack, dx=dx, dy=dy), parts[name], f"rack locator {name}")
-    # Upper clips move on an uninterrupted rail above the base. Verify the
-    # whole relevant forward sweep volume, including both ends and both pairs.
-    clip_boxes = [bounds(clip) for clip in clips]
-    low_y = min(bound[1] for bound in clip_boxes)
-    high_y = max(bound[4] for bound in clip_boxes)
-    low_z = min(bound[2] for bound in clip_boxes)
-    high_z = max(bound[5] for bound in clip_boxes)
-    passage = box(p.LEFT-p.FRAME_W-p.W, low_y, low_z, p.BRIDGE_W+2*p.W,
-                  high_y-low_y, high_z-low_z)
-    for name, shape in parts.items():
-        clear(passage, shape, f"clip sweep past {name}")
-        for lo_x, lo_y, lo_z, hi_x, hi_y, hi_z in clip_boxes:
-            lift_envelope = box(lo_x, lo_y, lo_z, hi_x-lo_x, hi_y-lo_y, hi_z-lo_z+lift_travel)
-            clear(lift_envelope, shape, f"installed clip lift past {name}")
-    results["clear_lift_travel_mm"] = lift_travel
-    results["locator_play_per_face_mm"] = p.SLIDE
+    results["insertion_and_withdrawal_mm"] = lift_travel
     return results
 
 
-def _desktop_access(parts, rack, clips):
+def _desktop_access(parts, rack):
     lower = [box(x, p.LOWER_Y, 0, *p.DESKTOP) for x in p.LOWER_X]
-    obstacles = (*parts.values(), rack, *clips)
-    depth = p.DESKTOP[1]
-    width = p.DESKTOP[0]
+    obstacles = (*parts.values(), rack)
+    width, depth, height = p.DESKTOP
     travel = depth + 1
-    for i, (x, device) in enumerate(zip(p.LOWER_X, lower)):
+    for i, x in enumerate(p.LOWER_X):
         air_prism = box(x, p.LOWER_Y, 0, width, depth, p.BAR_Z)
-        withdrawal = box(x, p.LOWER_Y-travel, 0, width, depth+travel, p.DESKTOP[2])
-        rear_approach = box(x, p.LOWER_Y+depth, 0, width, 15, p.DESKTOP[2])
+        withdrawal = box(x, p.LOWER_Y-travel, 0, width, depth+travel, height)
+        rear_approach = box(x, p.LOWER_Y+depth, 0, width, 15, height)
+        air_out = box(x, p.LOWER_Y-1, height, width, depth+2, p.BAR_Z-height)
         for shape in (*obstacles, lower[1-i]):
             clear(air_prism, shape, "lower drive and air prism")
             clear(withdrawal, shape, "independent desktop withdrawal")
             clear(rear_approach, shape, "rear cable approach")
-    side_airflow = box(p.LEFT-p.FRAME_W-1, p.BAR_D, p.DESKTOP[2],
-                      p.BRIDGE_W+2, p.D-2*p.BAR_D, p.BAR_Z-b.RAIL_H-p.DESKTOP[2])
+            clear(air_out, shape, "front and rear airflow exits")
+    side_height = p.BAR_Z-b.RAIL_H-height
+    side_airflow = box(p.LEFT-p.FRAME_W-1, p.BAR_D, height,
+                      p.BRIDGE_W+2, p.D-2*p.BAR_D, side_height)
     for shape in obstacles:
-        clear(side_airflow, shape, "side airflow opening")
+        clear(side_airflow, shape, "left and right airflow exits")
     return {"lower_side_gaps_mm": [p.LOWER_X[0]-p.LEFT, p.RIGHT-p.LOWER_X[1]-width],
             "drive_gap_mm": p.LOWER_X[1]-p.LOWER_X[0]-width,
-            "vent_gap_mm": p.BAR_Z-p.DESKTOP[2], "withdrawal_travel_mm": travel,
+            "vent_gap_mm": p.BAR_Z-height, "withdrawal_travel_mm": travel,
+            "front_and_rear_air_opening_mm": [width, p.BAR_Z-height],
+            "left_and_right_air_opening_mm": [p.D-2*p.BAR_D, side_height],
             "rear_approach_checked_mm": 15,
             "foot_end_projection_mm": (depth-p.FOOT)/2}
 
 
-def _balance(parts, rack, clips, alternate):
+def _balance(parts, rack):
     def plastic(shapes):
         return [(shape.Volume*p.DENSITY, shape.CenterOfMass) for shape in shapes]
 
@@ -181,43 +221,36 @@ def _balance(parts, rack, clips, alternate):
         xmin, ymin, xmax, ymax = support
         margin = min(x-xmin, y-ymin, xmax-x, ymax-y)
         require(margin > 0, "projected mass center outside shelf support")
-        return {"center_xy_mm": [x, y], "margin_mm": margin, "mass_g": mass}
+        return {"center_xy_mm": [x, y], "margin_mm": margin, "mass_g": mass,
+                "support_polygon_xy_mm": [[xmin, ymin], [xmax, ymin],
+                                           [xmax, ymax], [xmin, ymax]]}
 
     bridge = plastic(parts.values())
     raised = (p.LEFT-p.FRAME_W, p.FOOT_Y, p.RIGHT+p.FRAME_W, p.FOOT_Y+p.FOOT)
     base = (0, 0, p.W, p.D)
-    upper = plastic((rack, *clips))
+    upper = plastic((rack,))
     drive_loads = [(p.DRIVE_G, shape.CenterOfMass) for shape in drives()]
     results = {"bare_bridge": center(bridge, raised)}
-    profiles = p.PROFILES[-1:] if alternate else p.PROFILES[:3]
     for label, loads, support in (("standalone", upper, base), ("raised", bridge+upper, raised)):
-        cases = {"empty_rack": center(loads, support)}
-        for length, depth, height in profiles:
-            profile = p.profile(length, depth, height)
-            hub = box(p.CX-length/2, profile["center_y"]-depth/2, p.BASE,
-                      length, depth, height)
-            common_loads = loads+[(p.HUB_G, hub.CenterOfMass)]
-            for case, devices in (("all_bays", drive_loads),
-                                  ("left_bay", drive_loads[:1]), ("right_bay", drive_loads[-1:])):
-                cases[f"{case}_{int(length)}"] = center(common_loads+devices, support)
-        results[label] = cases
+        results[label] = {case: center(loads+devices, support) for case, devices in (
+            ("empty_rack", []), ("all_bays", drive_loads),
+            ("left_bay", drive_loads[:1]), ("right_bay", drive_loads[-1:]))}
     results["assumptions"] = {"plastic_g_mm3": p.DENSITY, "portable_g": p.DRIVE_G,
-                              "hub_g": p.HUB_G, "limits": "Static nominal volumes and device centers. "
+                              "limits": "Static nominal volumes and device centers. "
                               "Desktop masses, infill, dynamic forces and cable loads are excluded."}
     return results
 
 
-def check(shapes, alternate):
-    """Check shelf-coordinate bridge shapes against a rack-local upper assembly."""
-    parts = {name: shapes[name] for name in (*FRAMES, *BARS)}
+def check(shapes):
+    """Check shelf-coordinate bridge shapes against the rack-local upper solid."""
+    parts = {name: shapes[name] for name in p.BRIDGE}
     rack = move(shapes["Rack"], dz=p.RISE)
-    clips = [move(shapes[name], dz=p.RISE) for name in ("ClipLeft", "ClipRight")]
     dimensions = _bridge_bounds(parts)
-    lower_depth = p.DESKTOP[1]
     loaded_top = max(bounds(shape)[5] for shape in drives(p.RISE))
     near(loaded_top, p.RISE+p.BASE+p.DRIVE[2], "installed device top")
-    dimensions["loaded_envelope_mm"] = [dimensions["width_mm"], lower_depth, loaded_top]
+    dimensions["loaded_envelope_mm"] = [dimensions["width_mm"], p.DESKTOP[1], loaded_top]
     return {"dimensions": dimensions, "key_joints": _key_joints(parts),
-            "rack_release": _rack_release(parts, rack, clips),
-            "desktop_access": _desktop_access(parts, rack, clips),
-            "static_balance": _balance(parts, rack, clips, alternate)}
+            "rack_locators": _rack_locators(parts, rack),
+            "rack_release": _rack_release(parts, rack),
+            "desktop_access": _desktop_access(parts, rack),
+            "static_balance": _balance(parts, rack)}
