@@ -1,0 +1,9 @@
+/models/
+/exports/
+/reports/
+/staging/
+/logs/
+*.FCStd*
+*.FCBak
+__pycache__/
+*.pyc

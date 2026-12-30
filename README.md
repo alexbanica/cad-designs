@@ -17,6 +17,10 @@ provides user commands, dimensions, printing guidance and evidence limitations.
 
 FreeCAD designs use independent `designs/<project_name>/` directories and the
 [layout and editable modeling conventions](AGENTS.md#freecad-project-rules).
+The [four-drive USB rack](designs/four_drive_usb_rack/README.md) holds four
+upright portable drives and a swappable hub. Use the rack on a shelf or clip
+it onto the detachable bridge above two desktop drives.
+
 The [modular shoe rack](designs/modular_shoe_rack/README.md) holds one pair
 per level with two side frames, two keyed rails and one removable, one-piece
 honeycomb floor. The default assembly is 236 × 210 × 176 mm and its panel is
