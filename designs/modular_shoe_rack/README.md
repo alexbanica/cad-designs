@@ -89,6 +89,8 @@ profile that seats and releases by hand at each corner of your printed rack.
 
 Each directory contains the front-left, front-right, rear-left and rear-right
 STLs. Use the named corner part and print with the broad exterior face down.
+The [rear stabilizer](artifacts/rail-lock-variants/exports/RearStabilizer.stl)
+is shared by both variants. Print it with the rear face down.
 These exports support individual fit checks. Full kit validation is still pending.
 
 ### Fit and parts
