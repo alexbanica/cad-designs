@@ -77,6 +77,20 @@ The report records modeled CAD checks and generated outputs. GUI usability, Wind
 
 **Draft.** The kit is an optional PLA retrofit integrated into the compact modular shoe rack project. It has four rail locks and one rear stabilizer per level, plus four stack clips for each interface between levels. The original five-part level remains usable without the kit. Match one width across every rack level and accessory. The reference widths are W100, W105 and W110 mm. `WIDTH_DEFAULT` in `src/stabilizers/parameters.py` selects the configured width and defaults to W105. The editable sizing control and build parameters accept widths from 100 through 110 mm.
 
+### W105 rail-lock exports
+
+Both tongue profiles are available as standalone print exports. Choose the
+profile that seats and releases by hand at each corner of your printed rack.
+
+| Variant | CAD tongue width × insertion length × thickness |
+| --- | --- |
+| [Wide tongue](artifacts/rail-lock-variants/exports/wide-tongue/) | 20.3 × 7.9 × 4.9 mm |
+| [Narrow tongue](artifacts/rail-lock-variants/exports/narrow-tongue/) | 18.3 × 6.9 × 4.9 mm |
+
+Each directory contains the front-left, front-right, rear-left and rear-right
+STLs. Use the named corner part and print with the broad exterior face down.
+These exports support individual fit checks. Full kit validation is still pending.
+
 ### Fit and parts
 
 The rail locks install over the four fully seated rail heads on each level. The rear stabilizer spans the rear posts and braces their corners. Stack clips attach externally at the four corners of an interface between adjacent levels. Vertical loads remain on the rack's shoulders. A single level needs no stack clips. For N levels, print 4N rail locks, N rear stabilizers and 4(N − 1) stack clips.
